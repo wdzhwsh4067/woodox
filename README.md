@@ -71,7 +71,7 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/woodox/main/install.sh 
 | "open Notes **then** type hello" · 「……**然后**……」 | Several steps in a row |
 | "stop" · "停" | Stops |
 
-Speech follows your Mac's language. After an update, macOS may ask for the permissions again.
+See [every phrase it knows](docs/commands.md). Speech follows your Mac's language. After an update, macOS may ask for the permissions again.
 
 <details><summary>Command line</summary>
 
