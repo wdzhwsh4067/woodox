@@ -1,0 +1,11 @@
+name: Idea · 建议
+description: A phrase, model or feature you would like. 想要的说法、模型或功能。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes: {label: "What do you want to do? · 你想做什么？"}
+    validations: {required: true}
+  - type: input
+    id: say
+    attributes: {label: "What would you say to Woodox? · 你会怎么对木牛说？"}
