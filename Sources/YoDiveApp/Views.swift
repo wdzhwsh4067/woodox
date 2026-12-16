@@ -38,7 +38,7 @@ struct BarView: View {
         }
     }
     var detail: String {
-        if case .preparing = model.phase { return L("The first time can take a minute", "第一次可能要等一分钟") }
+        if case .preparing = model.phase { return L("The first time takes a few seconds", "第一次要等几秒") }
         if case .failed = model.phase { return "" }
         if !model.step.isEmpty { return model.step }
         return model.act ? L("Esc stops everything", "按 Esc 立刻停止") : L("Practice mode: it won't touch anything", "演练模式：只说不做")

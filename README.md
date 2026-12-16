@@ -69,7 +69,7 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh 
 | "open Notes **then** type hello" · 「……**然后**……」 | Several steps in a row |
 | "stop" · "停" | Stops |
 
-The first start can take a minute while macOS prepares its text recognizer. After an update, macOS may ask for the permissions again.
+Speech follows your Mac's language. After an update, macOS may ask for the permissions again.
 
 <details><summary>Command line</summary>
 

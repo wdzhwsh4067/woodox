@@ -69,7 +69,7 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh 
 | 「打开微信，**然后**点文件传输助手」 | 连续做几步 |
 | 「停」 | 停止 |
 
-语音识别跟随系统语言。第一次启动时 macOS 要准备文字识别，可能要等一分钟。更新版本后，系统可能会要求重新授权。
+语音识别跟随系统语言。更新版本后，系统可能会要求重新授权。
 
 <details><summary>命令行用法</summary>
 

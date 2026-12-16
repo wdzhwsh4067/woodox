@@ -62,7 +62,7 @@ import YoDiveCore
                 if provider == "local", !(await LocalSession.speechAllowed()) {
                     throw Screen.Failure(description: L("Speech Recognition permission is missing.", "缺少语音识别权限。"))
                 }
-                // macOS prepares its text recognizer the first time, which can take most of a minute.
+                // macOS prepares its text recognizer on first use, which takes a few seconds.
                 _ = try await Task.detached { try Screen.read(try await Screen.capture().image) }.value
                 try Task.checkCancellation()
                 let performer = Performer(act: act, approve: { await self.ask($0) })

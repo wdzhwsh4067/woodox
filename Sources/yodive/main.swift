@@ -124,7 +124,7 @@ func show(_ update: Update) {
         }
         print(L("Your whole main screen and your voice are sent to \(wire.name) while this runs.",
                 "运行期间，整个主屏幕和你的声音会发送给 \(wire.name)。"))
-        // macOS prepares its text recognizer the first time, which can take most of a minute.
+        // macOS prepares its text recognizer on first use, which takes a few seconds.
         print(L("Preparing…", "准备中……"))
         do { _ = try await Task.detached { try Screen.read(try await Screen.capture().image) }.value } catch { fail("\(error)") }
         let mic = AudioSource()

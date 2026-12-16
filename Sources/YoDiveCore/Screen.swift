@@ -59,15 +59,13 @@ public enum Screen {
     /// All text on screen, recognized on this Mac.
     public static func read(_ image: CGImage) throws -> [TextBox] {
         let request = VNRecognizeTextRequest()
+        // Revision 3 makes macOS compile a model for each new app, about 35 s, and can then fail until the app restarts.
+        // Revision 2 reads Chinese and English as well and starts in about 2 s.
+        request.revision = VNRecognizeTextRequestRevision2
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["zh-Hans", "en-US"]
         request.usesLanguageCorrection = false
-        do {
-            try VNImageRequestHandler(cgImage: image).perform([request])
-        } catch {
-            // macOS can fail while it prepares the recognizer for a newly installed app. The next try works.
-            try VNImageRequestHandler(cgImage: image).perform([request])
-        }
+        try VNImageRequestHandler(cgImage: image).perform([request])
         return (request.results ?? []).compactMap { o in
             guard let t = o.topCandidates(1).first else { return nil }
             let b = o.boundingBox
