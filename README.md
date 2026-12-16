@@ -105,6 +105,10 @@ git clone https://github.com/wdzhwsh4067/woodox && cd woodox && ./App/build.sh
 
 <img src="docs/images/how-en.gif" alt="Your voice and screen go to a realtime model, which says what to do. Text recognition on your Mac finds where. A safety check asks you about risky steps, then the mouse and keyboard act and a fresh frame goes back.">
 
+**What and where are separate.** Models often miss when asked for exact coordinates. So the model mainly says what to click, and text recognition on your Mac finds where. Coordinates are the fallback for icons without words.
+
+<img src="docs/images/find-en.gif" alt="Illustrated demo: the model says click Send, the Mac reads the words on screen, finds Send and clicks it. The approval step is left out." width="760">
+
 In **On this Mac** mode, the realtime model is replaced by on-device speech recognition and a small command parser. Everything after it is the same.
 
 ## Skydive and Woodox
