@@ -11,7 +11,7 @@ final class SessionTests: XCTestCase {
         let shot = Shot(image: Self.chat(), bounds: CGRect(x: 0, y: 0, width: 1200, height: 800))
         _ = try Screen.read(shot.image) // first use is slow
         let wire = QwenWire(request: URLRequest(url: URL(string: "ws://127.0.0.1:\(port)")!))
-        let session = Session(wire: wire, act: false, capture: { shot }, approve: { _ in false }, update: { _ in })
+        let session = Session(wire: wire, performer: Performer(act: false, capture: { shot }, approve: { _ in false }), update: { _ in })
         let audio = AsyncStream<Data> { out in
             let t = Task { while !Task.isCancelled { out.yield(Data(count: 3200)); try? await Task.sleep(for: .milliseconds(50)) } }
             out.onTermination = { _ in t.cancel() }

@@ -62,7 +62,12 @@ public enum Screen {
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["zh-Hans", "en-US"]
         request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: image).perform([request])
+        do {
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        } catch {
+            // macOS can fail while it prepares the recognizer for a newly installed app. The next try works.
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        }
         return (request.results ?? []).compactMap { o in
             guard let t = o.topCandidates(1).first else { return nil }
             let b = o.boundingBox

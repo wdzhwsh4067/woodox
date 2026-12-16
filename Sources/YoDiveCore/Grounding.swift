@@ -33,7 +33,13 @@ public enum Grounder {
         }
         let want = normalize(text)
         let exact = boxes.filter { normalize($0.text) == want }
-        let matches = exact.isEmpty ? boxes.filter { normalize($0.text).contains(want) } : exact
+        var matches = exact
+        if exact.isEmpty {
+            let inside = boxes.filter { normalize($0.text).contains(want) }
+            // A short label is more likely a button than a sentence that happens to contain the words.
+            let short = inside.filter { normalize($0.text).count <= want.count * 2 }
+            matches = (short.isEmpty ? inside : short).map { narrow($0, to: want) }
+        }
         if matches.isEmpty { return .notFound }
         if matches.count == 1 { return .found(matches[0].center, label: matches[0].text) }
         guard let hint else { return .ambiguous(matches) }
@@ -43,6 +49,17 @@ public enum Grounder {
             return .found(ranked[0].center, label: ranked[0].text)
         }
         return .ambiguous(ranked)
+    }
+
+    /// The part of a line that holds the wanted words, so the click lands on them and not on the middle of the line.
+    static func narrow(_ box: TextBox, to want: String) -> TextBox {
+        let line = normalize(box.text)
+        guard let r = line.range(of: want) else { return box }
+        func width(_ s: Substring) -> CGFloat { s.unicodeScalars.reduce(0) { $0 + ($1.value > 0x2E7F ? 2 : 1) } }
+        let all = width(line[...])
+        let from = width(line[..<r.lowerBound]) / all, to = width(line[..<r.upperBound]) / all
+        return TextBox(text: box.text, frame: CGRect(x: box.frame.minX + box.frame.width * from, y: box.frame.minY,
+                                                     width: box.frame.width * (to - from), height: box.frame.height))
     }
 
     /// Text at or right next to a point, so a click by coordinates is still risk-checked.

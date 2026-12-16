@@ -34,6 +34,7 @@ yodive: talk to your Mac and it does it.
 
   yodive key qwen|gemini     save your API key in the Keychain
   yodive doctor              check permissions and keys
+  yodive do "click Send"     one plain command, no key, nothing leaves this Mac (add --act to do it)
   yodive live                listen and watch, but only say what it would do
   yodive live --act          really click and type
   yodive live --text "..."   type the request instead of speaking
@@ -45,6 +46,7 @@ yodive：对着 Mac 说话，它来动手。
 
   yodive key qwen|gemini     把 API key 存进钥匙串
   yodive doctor              检查权限和 key
+  yodive do "点发送"          执行一句简单命令，不用 key，不出本机（加 --act 才真的做）
   yodive live                边听边看，但只说会做什么，不真的动手
   yodive live --act          真的点击和打字
   yodive live --text "..."   用打字代替说话
@@ -68,6 +70,16 @@ func option(_ name: String) -> String? {
 }
 
 let command = args.isEmpty ? "help" : args.removeFirst()
+
+func show(_ update: Update) {
+    switch update {
+    case .ready: print(L("Ready. Say what you want. Press Esc to stop.", "准备好了，直接说。按 Esc 停止。"))
+    case .heard(let t): print("🎙 \(t)")
+    case .said(let t): print(t, terminator: "")
+    case .turnDone: print("")
+    case .step(let call, let outcome): print("→ \(call.summary)\(outcome.forUser)")
+    }
+}
 
 @MainActor func runCommand() async {
     switch command {
@@ -125,18 +137,18 @@ let command = args.isEmpty ? "help" : args.removeFirst()
                 usleep(15_000)
             }
         }
-        do { 
-        try await Session(wire: wire, act: act, approve: Hands.confirm) { update in
-            switch update {
-            case .ready: print(L("Ready. Say what you want. Press Esc to stop.", "准备好了，直接说。按 Esc 停止。"))
-            case .heard(let t): print("🎙 \(t)")
-            case .said(let t): print(t, terminator: "")
-            case .turnDone: print("")
-            case .step(let call, let output):
-                print("→ \(call.name) \(call.args.map { "\($0)=\($1)" }.sorted().joined(separator: " ")): \(output)")
-            }
-        }.run(audio: audio)
-    } catch { fail("\(error)") }
+        do {
+            try await Session(wire: wire, performer: Performer(act: act, approve: Hands.confirm), update: show).run(audio: audio)
+        } catch { fail("\(error)") }
+    case "do":
+        let act = flag("--act")
+        guard args.count == 1 else { fail(usage) }
+        guard LocalCommand.parse(args[0]) != nil else { fail(L("Try ", "可以说") + LocalCommand.examples) }
+        guard CGRequestScreenCaptureAccess() else { fail(L("Screen Recording permission is missing.", "缺少屏幕录制权限。")) }
+        if act, !AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary) {
+            fail(L("Accessibility permission is missing.", "缺少辅助功能权限。"))
+        }
+        await LocalSession(performer: Performer(act: act, approve: Hands.confirm), update: show).run(text: args[0])
     default:
         print(usage)
     }

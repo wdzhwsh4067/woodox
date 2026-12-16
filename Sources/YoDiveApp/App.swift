@@ -33,7 +33,7 @@ import YoDiveCore
         registerHotKey()
         model.openSettings = { [weak self] in self?.showSettings() }
         model.onActiveChange = { [weak self] in self?.activeChanged($0) }
-        if AppModel.wire(for: model.provider) == nil || !CGPreflightScreenCaptureAccess() { showSettings() }
+        if !AppModel.hasKey(model.provider) || !CGPreflightScreenCaptureAccess() { showSettings() }
     }
 
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool { showSettings(); return true }

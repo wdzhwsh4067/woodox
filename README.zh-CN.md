@@ -8,27 +8,38 @@
 </p>
 <p align="center"><a href="README.md">English</a> | <b>简体中文</b></p>
 
-<p align="center"><img src="docs/images/demo-zh.gif" alt="示意动画：你让动口给妈妈发消息，它在屏幕上找到妈妈、打字、发送前先问你，然后发出" width="760"><br><sub>示意动画，不是真实录屏。</sub></p>
+<p align="center"><img src="docs/images/demo-zh.gif" alt="示意动画：你让动口给妈妈发消息，它在屏幕上找到妈妈、打字、发送前先问你，然后发出" width="760"></p>
 
-动口把你的声音和屏幕实时传给大模型，由它替你点击、打字、滚动。自带 key 即可使用：**通义千问**（国内可用）或 **Gemini Live**。
+<p align="center"><a href="https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%20%E7%89%88%E5%8A%A8%E5%8F%A3-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac 版动口"></a></p>
 
-> **当前是早期预览版（v0.2）。** 整条流程已用本地模拟服务器测试通过，但**还没有用真实的千问和 Gemini 服务实测过**，肯定有不完善的地方，欢迎反馈。
+按 **⌃⌥Y**，说出想做的事。动口会看屏幕、找到按钮，替你点击、打字、滚动。
 
-## 特点
+**不用 API key 就能开始。** 简单命令全部在你的 Mac 上完成，免费。想随意说话时，再接入通义千问或 Gemini Live。
 
-- **实时画面，不是一张张截图来回传。** 一条连接同时传声音和画面，约每秒一帧，每次操作后再补一帧。
-- **模型决定点什么，Mac 决定点哪里。** 模型说「点发送」，本机文字识别找出准确位置，不靠模型猜坐标，也不要求软件支持辅助功能。
-- **中英文都支持**：界面、屏幕文字、语音都是。
-- **小。** 原生 Swift，不用 Python，不用 Electron，没有第三方依赖，下载约 1 MB。
-- **默认不动手。** 不选「真的动手」，它就只说会做什么。
+## 为什么用动口
+
+- **上手简单。** 下载、授权、开口说。不用注册，不用 key，不用绑卡。
+- **隐私优先。** 「本机」模式下，听、看、理解都在你的 Mac 上完成。
+- **靠认字找按钮。** 它直接找屏幕上的文字，不受软件是否支持辅助功能的限制。
+- **真正的中英双语。** 说「打开备忘录」或 "open Notes"，打开的是同一个软件。
+- **小巧原生。** 纯 Swift，下载约 1 MB。不用 Python，不用 Electron，没有第三方依赖。
+- **你说了算。** 默认是演练模式；像是发送、删除、付款的步骤会先问你；按 Esc 立刻停止。
+
+## 三种模式
+
+| | 本机 | 通义千问（Beta） | Gemini Live（Beta） |
+|---|---|---|---|
+| API key | 不需要 | [阿里云百炼](https://bailian.console.aliyun.com/) | [Google AI Studio](https://aistudio.google.com/apikey) |
+| 怎么说 | 简单命令 | 随便说 | 随便说 |
+| 哪些内容会离开 Mac | 没有 | 声音和主屏幕，发给阿里云 | 声音和主屏幕，发给 Google |
+| 适合 | 日常免动手操作 | 多步任务，国内可用 | 多步任务 |
 
 ## 安装
 
 macOS 14 或更高版本，苹果芯片和 Intel 都支持。
 
-**[下载 Mac 版动口](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)**（约 1 MB），打开后把 YoDive 拖进「应用程序」。
-
-动口还没有经过苹果公证，所以第一次打开会被拦住。先打开一次，再到「系统设置 > 隐私与安全性」点 **仍要打开**，只需一次。
+1. **[下载 Mac 版动口](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)**，打开后把 YoDive 拖进「应用程序」。
+2. 打开动口。第一次打开时，macOS 会让你到「系统设置 > 隐私与安全性」确认，点 **仍要打开**。
 
 也可以在终端用一行命令安装。它会先校验下载文件，再装好 App 和 `yodive` 命令：
 
@@ -40,29 +51,41 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh 
 
 <img src="docs/images/app-zh.png" alt="动口的设置窗口、确认提示和悬浮条">
 
-1. 打开动口，菜单栏会出现一个小降落伞，并弹出设置窗口。
-2. 填 key：[通义千问](https://bailian.console.aliyun.com/)（北京区，还要填业务空间 ID）或 [Gemini](https://aistudio.google.com/apikey)。key 存在系统钥匙串里。
-3. 允许「屏幕录制」和「麦克风」，然后重新打开动口。
-4. 随时按 **⌃⌥Y**，直接说想做什么。一开始是演练模式：只说会做什么，不碰你的电脑。
-5. 觉得靠谱了，选「真的动手」，再允许「辅助功能」。
+1. 在设置里允许权限，然后重新打开动口。
+2. 按 **⌃⌥Y**，直接说。演练模式会告诉你它打算做什么，但不碰你的电脑。
+3. 觉得靠谱了，选「真的动手」。
 
-第一次启动时 macOS 要准备文字识别，可能要等一分钟。更新版本后，系统可能会要求重新授权。
+### 可以这样说
+
+| 说 | 它会 |
+|---|---|
+| 「打开微信」「打开备忘录」 | 打开软件，中文名英文名都行 |
+| 「点发送」「双击简历」 | 在屏幕上找到这几个字并点击 |
+| 「第二个」 | 有多个相同的字时，选其中一个 |
+| 「输入你好」 | 在光标处打字 |
+| 「按回车」「按 command F」 | 按键 |
+| 「往下滚」「向上翻」 | 滚动 |
+| 「复制」「粘贴」「撤销」「保存」 | 常用快捷键 |
+| 「打开微信，**然后**点文件传输助手」 | 连续做几步 |
+| 「停」 | 停止 |
+
+语音识别跟随系统语言。第一次启动时 macOS 要准备文字识别，可能要等一分钟。更新版本后，系统可能会要求重新授权。
 
 <details><summary>命令行用法</summary>
+
+```bash
+yodive do "打开备忘录，然后输入你好"
+```
 
 ```bash
 yodive key qwen
 ```
 
 ```bash
-yodive doctor
-```
-
-```bash
 yodive live --text "打开微信，找到文件传输助手"
 ```
 
-`yodive live` 会改用麦克风听你说。加 `--act` 才会真的点击和打字。权限要授给你的终端。
+`yodive do` 不用 key，执行一句简单命令。`yodive live` 使用千问或 Gemini，不加 `--text` 就用麦克风听。两者都要加 `--act` 才会真的动手。权限要授给你的终端。
 
 </details>
 
@@ -80,44 +103,49 @@ git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
 
 <img src="docs/images/flow-zh.png" alt="声音和屏幕实时传给模型，模型决定做什么；本机文字识别找准位置；安全检查遇到危险操作先问你；然后鼠标键盘执行，新画面再传回去。">
 
+「本机」模式把实时模型换成了本机语音识别和一个小型命令解析器，后面的步骤完全一样。
+
 ## 和 Skydive 对比
 
 | | OpenAI Skydive | 动口 YoDive |
 |---|---|---|
 | 源代码 | 不公开 | 公开，MIT 协议 |
-| 谁能用 | ChatGPT Pro（欧洲经济区、英国、瑞士除外）和 Business Premium | 有千问或 Gemini 的 key 就行 |
-| 模型 | OpenAI | 千问 Omni Realtime、Gemini Live |
-| 画面 | 实时视频 | 约每秒一帧，每次操作后再补一帧 |
-| 速度 | 快得多，专门优化过 | 还没实测 |
-| 形式 | 内置在 ChatGPT App 里 | 菜单栏 App 和命令行 |
+| 谁能用 | ChatGPT Pro（欧洲经济区、英国、瑞士除外）和 Business Premium | 有 Mac 就能用 |
+| 不注册账号能用吗 | 不能 | 能 |
+| 本机模式 | 没有 | 有 |
+| 模型 | OpenAI | 本机、通义千问、Gemini Live |
 
 Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.com/index/meet-skydive/)。
 
 ## 安全和隐私
 
-- **按 Esc 立刻停止。**
+- **按 Esc 立刻停止**，说「停」也行。
 - 按回车前，以及点击像「发送、删除、支付、提交、安装」这类按钮前，会先问你。这靠关键词判断，可能有遗漏，使用时请看着它。
-- 光标在密码框里时，它不会打字。
-- **运行期间，整个主屏幕和你的声音都会发给你选的模型服务商。** 请先关掉私密内容。动口没有自己的服务器，不收集任何数据。
-- 自动操作微信等软件可能违反其使用规则，并有账号被限制的风险，请自行判断。
+- 光标在密码框里时，它不会打字；它也永远按不到自己的「允许」按钮。
+- **本机模式**：什么都不会发出去。**千问和 Gemini**：动口在听的时候，整个主屏幕和你的声音会发给对应的服务商，请先关掉私密内容。使用 Gemini 免费额度时，Google 可能会用这些数据改进产品。
+- 动口没有自己的服务器，不收集任何数据。
 
-## 还没做到的
+## 路线图
 
-苹果公证的安装包、多显示器、不占用鼠标的后台操作、语音回复、真实模型的速度和准确率数据、Windows 和 Linux。
+- 公布各模式的速度和准确率
+- 经过苹果公证的安装包
+- 多显示器和后台操作
+- 语音回复
+- 更多模型，以及 Windows 和 Linux
 
 ## 常见问题
 
 **是 OpenAI 官方的吗？** 不是。这是独立项目，也不调用 OpenAI 的 Skydive 服务。
 
-**国内能用吗？** 能，用阿里云百炼北京区的千问 key。
+**免费吗？** 免费。本机模式不花一分钱；用千问或 Gemini 时，超出免费额度的部分按用量付给服务商。
 
-**要花钱吗？** 动口免费，模型按用量付费给服务商。
+**国内能用吗？** 能。本机模式不需要任何在线服务，千问用北京区的 key。
 
-**能操作微信吗？** 这是目标，所以它靠识别屏幕文字，而不依赖软件的辅助功能。目前还没实测。
+**能操作哪些软件？** 它靠屏幕上的文字找按钮，不需要软件专门支持。有些软件不允许自动操作，请先了解它们的规则。
 
 ## 参与
 
-`swift test` 不需要 key 就能跑全部测试。最需要的帮助是[真实软件里的使用反馈](https://github.com/wdzhwsh4067/yodive/issues/new/choose)和接入新模型，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+`swift test` 不需要 key 就能跑全部测试。欢迎提交[真实软件里的使用反馈](https://github.com/wdzhwsh4067/yodive/issues/new/choose)、新的说法和新的模型，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 觉得有用的话，点个 Star 能让更多人看到它。
 

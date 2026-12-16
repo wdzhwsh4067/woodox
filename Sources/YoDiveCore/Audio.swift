@@ -4,7 +4,7 @@ import AVFoundation
 public final class AudioSource {
     private let engine = AVAudioEngine()
     /// Loudness from 0 to 1, for drawing. Called on the audio thread.
-    public var onLevel: ((Float) -> Void)?
+    public var onLevel: (@Sendable (Float) -> Void)?
 
     public init() {}
 

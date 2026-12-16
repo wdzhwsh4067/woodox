@@ -8,27 +8,38 @@
 </p>
 <p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><img src="docs/images/demo-en.gif" alt="Illustrated demo: you ask YoDive to message Mom, it finds her on screen, types, asks before sending, and sends" width="760"><br><sub>Illustrated demo, not a screen recording.</sub></p>
+<p align="center"><img src="docs/images/demo-en.gif" alt="Illustrated demo: you ask YoDive to message Mom, it finds her on screen, types, asks before sending, and sends" width="760"></p>
 
-YoDive streams your voice and your screen to a realtime model, and the model clicks, types and scrolls for you. Bring your own key: **Qwen** (works in mainland China) or **Gemini Live**.
+<p align="center"><a href="https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg"><img src="https://img.shields.io/badge/Download-YoDive%20for%20Mac-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="Download YoDive for Mac"></a></p>
 
-> **Status: early preview (v0.2).** The whole loop passes tests against a local stand-in server. It has **not yet been measured with the real Qwen and Gemini services**, so expect rough edges. Reports are very welcome.
+Press **⌃⌥Y** and say what you want. YoDive reads your screen, finds the right button, and clicks, types and scrolls for you.
+
+**No API key needed to start.** Plain commands run entirely on your Mac, free. Add a Qwen or Gemini Live key when you want to speak freely.
 
 ## Why YoDive
 
-- **Live, not screenshot by screenshot.** One open connection carries your voice and about one frame per second, plus a fresh frame after every action.
-- **The model decides what, your Mac decides where.** The model says "click 发送". Text recognition on your Mac finds the exact spot, so it does not depend on the model guessing pixels, or on the app supporting accessibility.
-- **Chinese and English from day one**, in the interface, on screen and by voice.
-- **Small.** Native Swift, no Python, no Electron, no third-party packages. The download is about 1 MB.
-- **Careful by default.** It only says what it would do until you choose "Really do it".
+- **Easy to start.** Download, allow the permissions, talk. No account, no key, no card.
+- **Private by design.** In On this Mac mode, speech, screen reading and understanding all happen on your Mac.
+- **Finds buttons by reading them.** It looks for the words on screen, so it is not limited to apps with good accessibility support.
+- **Real Chinese and English.** Say "打开备忘录" or "open Notes": same app, same result.
+- **Tiny and native.** Pure Swift, about a 1 MB download. No Python, no Electron, no third-party packages.
+- **You stay in charge.** It starts in practice mode, asks before steps that look like sending, deleting or paying, and Esc stops everything.
+
+## Pick your mode
+
+| | On this Mac | Qwen (beta) | Gemini Live (beta) |
+|---|---|---|---|
+| API key | None | [Alibaba Model Studio](https://bailian.console.aliyun.com/) | [Google AI Studio](https://aistudio.google.com/apikey) |
+| How you talk | Plain commands | Freely | Freely |
+| What leaves your Mac | Nothing | Voice and main screen, to Alibaba | Voice and main screen, to Google |
+| Good for | Everyday hands-free control | Multi-step requests, works in mainland China | Multi-step requests |
 
 ## Install
 
 macOS 14 or later, Apple silicon or Intel.
 
-**[Download YoDive for Mac](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)** (about 1 MB), open it, and drag YoDive to Applications.
-
-YoDive is not notarized by Apple yet, so macOS blocks the first open. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**. Once is enough.
+1. **[Download YoDive for Mac](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)**, open it, and drag YoDive to Applications.
+2. Open it. The first time, macOS asks you to confirm in System Settings > Privacy & Security: click **Open Anyway**.
 
 Or use one line in Terminal. It checks the download, then installs the app and the `yodive` command:
 
@@ -40,29 +51,41 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh 
 
 <img src="docs/images/app-en.png" alt="YoDive's settings window, the approval question, and the listening bar">
 
-1. Open YoDive. A small parachute appears in the menu bar, and Settings opens.
-2. Paste your key: [Gemini](https://aistudio.google.com/apikey), or [Qwen](https://bailian.console.aliyun.com/) with its workspace ID (Beijing region). It is kept in your Keychain.
-3. Allow Screen Recording and Microphone, then reopen YoDive.
-4. Press **⌃⌥Y** anywhere and say what you want. It starts in practice mode: it says what it would do and touches nothing.
-5. Happy with it? Choose **Really do it** and allow Accessibility.
+1. Allow the permissions in Settings, then reopen YoDive.
+2. Press **⌃⌥Y** and talk. Practice mode shows what it would do without touching anything.
+3. Happy with it? Choose **Really do it**.
+
+### Things to say
+
+| Say | It does |
+|---|---|
+| "open Notes" · "打开微信" | Opens the app, by its English or Chinese name |
+| "click Send" · "点发送" | Finds the words on screen and clicks them |
+| "the second one" · "第二个" | Picks one when several match |
+| "type hello" · "输入你好" | Types into the focused field |
+| "press command F" · "按回车" | Presses keys |
+| "scroll down" · "往下滚" | Scrolls |
+| "copy", "undo", "new tab" · 「复制」「撤销」 | Common shortcuts |
+| "open Notes **then** type hello" · 「……**然后**……」 | Several steps in a row |
+| "stop" · "停" | Stops |
 
 The first start can take a minute while macOS prepares its text recognizer. After an update, macOS may ask for the permissions again.
 
 <details><summary>Command line</summary>
 
 ```bash
+yodive do "open Notes then type hello"
+```
+
+```bash
 yodive key gemini
 ```
 
 ```bash
-yodive doctor
+yodive live --text "open Safari and find the weather"
 ```
 
-```bash
-yodive live --text "open Safari and scroll down"
-```
-
-`yodive live` listens to the microphone instead. Add `--act` to let it really click and type. Permissions go to your terminal app.
+`yodive do` runs one plain command without a key. `yodive live` uses Qwen or Gemini and listens to the microphone unless you pass `--text`. Both only describe what they would do until you add `--act`. Permissions go to your terminal app.
 
 </details>
 
@@ -80,43 +103,49 @@ git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
 
 <img src="docs/images/flow-en.png" alt="Your voice and screen go to a realtime model, which says what to do. Text recognition on your Mac finds where. A safety check asks you about risky steps, then the mouse and keyboard act and a fresh frame goes back.">
 
+In **On this Mac** mode, the realtime model is replaced by on-device speech recognition and a small command parser. Everything after it is the same.
+
 ## Skydive and YoDive
 
 | | OpenAI Skydive | YoDive |
 |---|---|---|
 | Source code | Closed | Open, MIT |
-| Who can use it | ChatGPT Pro outside the EEA, UK and Switzerland, and Business Premium | Anyone with a Qwen or Gemini key |
-| Models | OpenAI | Qwen Omni Realtime, Gemini Live |
-| Screen | Live video | About 1 frame a second, plus one after each action |
-| Speed | Much faster, and tuned for this | Not measured yet |
-| App | Built into the ChatGPT app | Menu bar app and command line |
+| Who can use it | ChatGPT Pro outside the EEA, UK and Switzerland, and Business Premium | Anyone with a Mac |
+| Use without an account | No | Yes |
+| On-device mode | No | Yes |
+| Models | OpenAI | On-device, Qwen, Gemini Live |
 
 Skydive details are from [OpenAI's announcement](https://openai.com/index/meet-skydive/) on December 14, 2026.
 
 ## Safety and privacy
 
-- **Esc stops everything.**
-- It asks before pressing Return, and before clicking things that look like send, delete, pay, submit or install. This works from a word list and can miss things. Watch it while it works.
-- It will not type while a password field has focus.
-- **While it runs, your whole main screen and your voice go to the model provider you chose.** Close anything private first. YoDive has no server and collects nothing.
+- **Esc stops everything.** Saying "stop" works too.
+- It asks before pressing Return, and before clicking things that look like send, delete, pay, submit or install. This works from a word list and can miss things, so keep an eye on it.
+- It will not type while a password field has focus, and it can never press its own Allow button.
+- **On this Mac:** nothing is sent anywhere. **Qwen and Gemini:** your whole main screen and your voice go to that provider while YoDive is listening, so close anything private first. On Gemini's free tier, Google may use that data to improve its products.
+- YoDive has no server and collects nothing.
 
-## Not there yet
+## Roadmap
 
-Notarized downloads, more than one display, working in the background without taking your pointer, spoken replies, speed and accuracy numbers with real models, Windows and Linux.
+- Published speed and accuracy results for each mode
+- Apple-notarized downloads
+- More than one display, and working in the background
+- Spoken replies
+- More models, Windows and Linux
 
 ## Questions
 
 **Is this made by OpenAI?** No. It is an independent project and does not use OpenAI's Skydive service.
 
-**Does it work in China?** Yes, with a Qwen key from Alibaba Model Studio's Beijing region.
+**Is it free?** Yes. On this Mac mode costs nothing. With Qwen or Gemini, you pay them for what you use beyond any free allowance.
 
-**What does it cost?** YoDive is free. You pay your model provider for what you use.
+**Does it work in China?** Yes. On this Mac mode needs no service at all, and Qwen works with a Beijing region key.
 
-**Does it work with WeChat?** That is a goal, and why it reads the screen instead of relying on accessibility. It is not tested yet, and automating some apps may break their rules.
+**Which apps does it work with?** It finds buttons by the words on screen, so it does not need special support from the app. Some apps do not allow automation, so check their rules.
 
 ## Contributing
 
-`swift test` runs everything without a key. Good first contributions: [reports from real apps](https://github.com/wdzhwsh4067/yodive/issues/new/choose) and new models. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`swift test` runs everything without a key. Good first contributions: [reports from real apps](https://github.com/wdzhwsh4067/yodive/issues/new/choose), new phrases and new models. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If this is useful to you, a star helps other people find it.
 

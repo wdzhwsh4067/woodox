@@ -108,9 +108,11 @@ struct SettingsView: View {
     @State private var screen = false
     @State private var control = false
     @State private var mic = false
+    @State private var speech = false
 
     func refresh() {
-        saved = AppModel.wire(for: model.provider) != nil
+        saved = AppModel.hasKey(model.provider)
+        speech = LocalSession.speechGranted
         screen = CGPreflightScreenCaptureAccess()
         control = AXIsProcessTrusted()
         mic = AudioSource.microphoneGranted
@@ -144,22 +146,34 @@ struct SettingsView: View {
             }
             card(L("1. Model", "1. 模型"), done: saved) {
                 Picker("", selection: $model.provider) {
+                    Text(L("On this Mac", "本机")).tag("local")
                     Text(L("Qwen", "通义千问")).tag("qwen")
                     Text("Gemini Live").tag("gemini")
                 }.pickerStyle(.segmented).labelsHidden()
-                SecureField(saved ? L("Key saved. Enter a new one to replace it", "key 已保存，输入新的可替换") : "API key", text: $key)
-                if model.provider == "qwen" { TextField(L("Workspace ID", "业务空间 ID"), text: $workspace) }
-                HStack {
-                    Button(L("Save in Keychain", "存进钥匙串"), action: save).buttonStyle(Pill(fill: Brand.yellow)).disabled(key.isEmpty)
-                    Link(L("Get a key", "获取 key"), destination: URL(string: model.provider == "qwen"
-                        ? "https://bailian.console.aliyun.com/" : "https://aistudio.google.com/apikey")!)
+                if model.provider == "local" {
+                    Text(L("No key, free, and nothing leaves your Mac. For plain commands:", "不用 key，免费，什么都不会离开你的 Mac。适合简单命令："))
+                        .font(.system(size: 13, weight: .medium, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+                    Text(LocalCommand.examples).font(.caption).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    SecureField(saved ? L("Key saved. Enter a new one to replace it", "key 已保存，输入新的可替换") : "API key", text: $key)
+                    if model.provider == "qwen" { TextField(L("Workspace ID", "业务空间 ID"), text: $workspace) }
+                    HStack {
+                        Button(L("Save in Keychain", "存进钥匙串"), action: save).buttonStyle(Pill(fill: Brand.yellow)).disabled(key.isEmpty)
+                        Link(L("Get a key", "获取 key"), destination: URL(string: model.provider == "qwen"
+                            ? "https://bailian.console.aliyun.com/" : "https://aistudio.google.com/apikey")!)
+                    }
+                    if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
                 }
-                if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
             }
-            card(L("2. Permissions", "2. 权限"), done: screen && mic && (control || !model.act)) {
+            card(L("2. Permissions", "2. 权限"), done: screen && mic && (speech || model.provider != "local") && (control || !model.act)) {
                 permission(L("Screen Recording, to see", "屏幕录制：用来看"), screen) { if !CGRequestScreenCaptureAccess() { Self.openPrivacy("ScreenCapture") } }
                 permission(L("Microphone, to listen", "麦克风：用来听"), mic) {
                     Task { if !(await AudioSource.microphoneAllowed()) { Self.openPrivacy("Microphone") }; refresh() }
+                }
+                if model.provider == "local" {
+                    permission(L("Speech Recognition, to understand", "语音识别：用来听懂"), speech) {
+                        Task { if !(await LocalSession.speechAllowed()) { Self.openPrivacy("SpeechRecognition") }; refresh() }
+                    }
                 }
                 permission(L("Accessibility, to click and type", "辅助功能：用来点击和打字"), control) { Self.openPrivacy("Accessibility") }
                 Text(L("After allowing Screen Recording, quit and reopen YoDive.", "允许屏幕录制后，请退出并重新打开动口。")).font(.caption)
@@ -172,8 +186,10 @@ struct SettingsView: View {
                 Text(L("It asks first when a step looks like sending, deleting or paying. It can miss some, so keep an eye on it.",
                        "像是发送、删除、付款的步骤会先问你。它可能漏判，请看着它。")).font(.caption).fixedSize(horizontal: false, vertical: true)
             }
-            Text(L("While it runs, your main screen and voice go to the model you chose, and nowhere else.",
-                   "运行期间，主屏幕和你的声音会发给你选的模型，不会发到别处。")).font(.caption)
+            Text(model.provider == "local"
+                ? L("Your voice and screen stay on this Mac.", "你的声音和屏幕都留在这台 Mac 上。")
+                : L("While it runs, your main screen and voice go to the model you chose, and nowhere else.",
+                    "运行期间，主屏幕和你的声音会发给你选的模型，不会发到别处。")).font(.caption)
         }
         .textFieldStyle(.roundedBorder)
         .foregroundStyle(Brand.ink)

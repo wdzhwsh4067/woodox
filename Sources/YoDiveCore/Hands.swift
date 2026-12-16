@@ -33,7 +33,7 @@ public enum Hands {
         for ch in text {
             try Task.checkCancellation()
             // macOS turns this on while a password field has focus.
-            if IsSecureEventInputEnabled() { throw Refused(description: "a password field is focused; the user must type it") }
+            if IsSecureEventInputEnabled() { throw Refused(description: L("a password field is focused; the user must type it", "光标在密码框里，请你自己输入")) }
             let units = Array(String(ch).utf16)
             for down in [true, false] {
                 let e = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
@@ -59,16 +59,9 @@ public enum Hands {
             .post(tap: .cghidEventTap)
     }
 
-    static func open(_ name: String) throws {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-        p.arguments = ["-a", name]
-        p.standardError = FileHandle.nullDevice
-        // `open -a` also accepts paths; only take plain app names.
-        guard !name.contains("/"), !name.hasPrefix("-") else { throw Refused(description: "not an app name") }
-        try p.run()
-        p.waitUntilExit()
-        if p.terminationStatus != 0 { throw Refused(description: "no app called \(name)") }
+    static func open(_ name: String) async throws {
+        guard let app = Apps.find(name) else { throw Refused(description: L("no app called \(name)", "没找到叫「\(name)」的软件")) }
+        _ = try await NSWorkspace.shared.openApplication(at: app, configuration: .init())
     }
 
     /// Asks the person, then gives focus back to the app they were in.

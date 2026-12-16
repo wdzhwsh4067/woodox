@@ -11,6 +11,8 @@ No key or permission is needed: a local stand-in server plays the model. 不需�
 | File | What it does |
 |---|---|
 | [`Wire.swift`](Sources/YoDiveCore/Wire.swift) | Message formats for each realtime model. **Add a model here.** |
+| [`LocalCommand.swift`](Sources/YoDiveCore/LocalCommand.swift) | Plain commands without a key. **Add a phrase here.** |
+| [`Performer.swift`](Sources/YoDiveCore/Performer.swift) | Finds, asks, then acts |
 | [`Grounding.swift`](Sources/YoDiveCore/Grounding.swift) | Turns "click Send" into an exact point |
 | [`Action.swift`](Sources/YoDiveCore/Action.swift) | What the model may do, and what needs your approval |
 | [`Screen.swift`](Sources/YoDiveCore/Screen.swift) | Screen capture and text recognition |

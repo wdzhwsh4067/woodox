@@ -10,7 +10,10 @@ import XCTest
         return AppModel(defaults: UserDefaults(suiteName: name)!)
     }
 
-    func testStartsInPracticeMode() { XCTAssertFalse(model().act) }
+    func testStartsInPracticeModeWithoutAKey() {
+        XCTAssertFalse(model().act)
+        XCTAssertTrue(AppModel.hasKey(model().provider))
+    }
 
     func testApprovalIsRefusedWhenNothingIsRunning() async {
         let ok = await model().ask("press return")
@@ -20,14 +23,14 @@ import XCTest
     func testCaptionsFollowTheConversation() {
         let m = model()
         m.show(.heard("打开微信"))
-        m.show(.step(ToolCall(id: "1", name: "open_app", args: ["name": "WeChat"]), output: "done"))
+        m.show(.step(ToolCall(id: "1", name: "open_app", args: ["name": "WeChat"]), .done(label: "")))
         XCTAssertTrue(m.step.hasSuffix("WeChat"))
         m.show(.said("好")); m.show(.said("了"))
         XCTAssertEqual(m.said, "好了")
         m.show(.turnDone); m.show(.said("新的"))
         XCTAssertEqual(m.said, "新的")
-        let dry = AppModel.describe(ToolCall(id: "1", name: "press", args: ["keys": "return"]), "dry run: x")
-        XCTAssertTrue(dry.contains("return") && dry.count > 14)
+        m.show(.step(ToolCall(id: "1", name: "press", args: ["keys": "return"]), .practice(label: "")))
+        XCTAssertTrue(m.step.hasSuffix(Outcome.practice(label: "").forUser))
     }
 
     /// Set YODIVE_RENDER to a folder to save pictures of the real windows.
@@ -41,6 +44,8 @@ import XCTest
         m.question = ToolCall(id: "1", name: "press", args: ["keys": "return"]).summary + "\n" + L("This may send or submit.", "这一步可能会发送或提交。")
         try draw(BarView(model: m), out, "ask")
         try draw(SettingsView(model: m), out, "settings")
+        m.provider = chinese ? "qwen" : "gemini"
+        try draw(SettingsView(model: m), out, "settings-key")
     }
 
     func draw(_ view: some View, _ folder: String?, _ name: String) throws {

@@ -19,20 +19,21 @@ import YoDiveCore
 
     private let defaults: UserDefaults
     private var run: Task<Void, Never>?
-    private var session: Session?
+    private var session: (any Engine)?
     private var mic: AudioSource?
     private var answer: CheckedContinuation<Bool, Never>?
     private var newTurn = true
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        provider = defaults.string(forKey: "provider") ?? (chinese ? "qwen" : "gemini")
+        provider = defaults.string(forKey: "provider") ?? "local"
         act = defaults.bool(forKey: "act")
     }
 
     var active: Bool { run != nil }
 
     static func wire(for provider: String) -> (any Wire)? {
+        if provider == "local" { return nil }
         if provider == "qwen" {
             guard let k = Secrets.get("DASHSCOPE_API_KEY"), let w = Secrets.get("DASHSCOPE_WORKSPACE_ID") else { return nil }
             return QwenWire(key: k, workspace: w)
@@ -40,28 +41,34 @@ import YoDiveCore
         return Secrets.get("GEMINI_API_KEY").map { GeminiWire(key: $0) }
     }
 
+    /// Plain commands on this Mac need no key.
+    static func hasKey(_ provider: String) -> Bool { provider == "local" || wire(for: provider) != nil }
+
     func toggle() { active ? stop() : start() }
 
     func start() {
         guard run == nil else { return }
-        guard let wire = Self.wire(for: provider), CGPreflightScreenCaptureAccess(), !act || AXIsProcessTrusted() else {
+        guard Self.hasKey(provider), CGPreflightScreenCaptureAccess(), !act || AXIsProcessTrusted() else {
             openSettings()
             return
         }
         heard = ""; said = ""; step = ""; newTurn = true
         phase = .preparing
-        run = Task { [act] in
+        run = Task { [act, provider] in
             do {
                 guard await AudioSource.microphoneAllowed() else {
                     throw Screen.Failure(description: L("Microphone permission is missing.", "缺少麦克风权限。"))
                 }
+                if provider == "local", !(await LocalSession.speechAllowed()) {
+                    throw Screen.Failure(description: L("Speech Recognition permission is missing.", "缺少语音识别权限。"))
+                }
                 // macOS prepares its text recognizer the first time, which can take most of a minute.
                 _ = try await Task.detached { try Screen.read(try await Screen.capture().image) }.value
                 try Task.checkCancellation()
-                let session = Session(
-                    wire: wire, act: act,
-                    approve: { await self.ask($0) },
-                    update: { u in Task { @MainActor in self.show(u) } })
+                let performer = Performer(act: act, approve: { await self.ask($0) })
+                let update: (Update) -> Void = { u in Task { @MainActor in self.show(u) } }
+                let session: any Engine = Self.wire(for: provider).map { Session(wire: $0, performer: performer, update: update) }
+                    ?? LocalSession(performer: performer, update: update)
                 let mic = AudioSource()
                 mic.onLevel = { l in Task { @MainActor in if self.active { self.level = l } } }
                 self.session = session
@@ -100,20 +107,14 @@ import YoDiveCore
         }
     }
 
-    func show(_ update: Session.Update) {
+    func show(_ update: Update) {
         switch update {
         case .ready: if active { phase = .listening }
-        case .heard(let t): heard = t; step = ""; newTurn = true
+        case .heard(let t): heard = t; said = ""; step = ""; newTurn = true
         case .said(let t): said = newTurn ? t : said + t; newTurn = false
         case .turnDone: if active { phase = .listening }; newTurn = true
-        case .step(let call, let output): step = Self.describe(call, output); if active { phase = .working }
+        case .step(let call, let outcome): step = call.summary + outcome.forUser; if active { phase = .working }
         }
-    }
-
-    static func describe(_ call: ToolCall, _ output: String) -> String {
-        let text = call.summary
-        if output.hasPrefix("dry run") { return text + L(" (practice, not done)", "（演练，没有真的执行）") }
-        return output.hasPrefix("done") ? text : text + ": " + output
     }
 
     // MARK: Approval

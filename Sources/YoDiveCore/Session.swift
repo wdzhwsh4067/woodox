@@ -1,19 +1,24 @@
 import AppKit
 
-/// One live connection: sound and screen go up, tool calls come back and run one at a time.
-public actor Session {
-    public enum Update {
-        case ready
-        case heard(String)
-        case said(String)
-        case turnDone
-        case step(ToolCall, output: String)
-    }
+/// What a running mode tells the window or terminal in front of it.
+public enum Update {
+    case ready
+    case heard(String)
+    case said(String)
+    case turnDone
+    case step(ToolCall, Outcome)
+}
 
+/// Something that listens and acts until it is stopped.
+public protocol Engine: Actor {
+    func run(audio: AsyncStream<Data>) async throws
+    func stop()
+}
+
+/// One live connection: sound and screen go up, tool calls come back and run one at a time.
+public actor Session: Engine {
     let wire: any Wire
-    let act: Bool
-    private let capture: () async throws -> Shot
-    private let approve: (String) async -> Bool
+    private let performer: Performer
     private let update: (Update) -> Void
     private let socket: URLSessionWebSocketTask
     /// Work in progress, oldest first. Each waits for the one before it.
@@ -21,12 +26,9 @@ public actor Session {
     private var heardAudio = false
     private var cancelled: Set<String> = []
 
-    public init(wire: any Wire, act: Bool, capture: @escaping () async throws -> Shot = Screen.capture,
-                approve: @escaping (String) async -> Bool, update: @escaping (Update) -> Void) {
+    public init(wire: any Wire, performer: Performer, update: @escaping (Update) -> Void) {
         self.wire = wire
-        self.act = act
-        self.capture = capture
-        self.approve = approve
+        self.performer = performer
         self.update = update
         socket = URLSession(configuration: .ephemeral).webSocketTask(with: wire.request)
         socket.maximumMessageSize = 16 << 20
@@ -97,75 +99,22 @@ public actor Session {
     }
 
     private func sendFrame() async throws {
-        let shot = try await capture()
+        let shot = try await performer.capture()
         if let jpeg = Screen.jpeg(shot.image) { try await send(wire.frame(jpeg)) }
     }
 
     private func perform(_ calls: [ToolCall]) async {
         var results: [(call: ToolCall, output: String)] = []
         for call in calls {
-            var output = "stopped: the user spoke"
-            if !Task.isCancelled {
-                do { output = try await perform(call) } catch is CancellationError {} catch { output = "failed: \(error)" }
-            }
-            update(.step(call, output: output))
-            results.append((call, output))
+            let outcome = await performer.perform(call)
+            update(.step(call, outcome))
+            results.append((call, outcome.forModel))
         }
         results.removeAll { cancelled.contains($0.call.id) }
         guard !results.isEmpty else { return }
         try? await Task.sleep(for: .milliseconds(250))
         try? await sendFrame() // Let the model see what its action did.
         for m in wire.results(results) { try? await send(m) }
-    }
-
-    private func perform(_ call: ToolCall) async throws -> String {
-        let action = try Action.parse(name: call.name, args: call.args)
-        var place: (point: CGPoint, label: String)?
-        if case .click = action {
-            switch try await locate(action) {
-            case .success(let p): place = p
-            case .failure(let e): return e.description
-            }
-        }
-        let label = place?.label ?? ""
-        guard act else { return "dry run: would have done it" + (label.isEmpty ? "" : " on “\(label)”") + ". Nothing changed; tell the user." }
-        if action.needsConfirmation(label: label) {
-            var what = call.summary
-            // Show what is really under the pointer, not only what the model claims.
-            if !label.isEmpty { what += "\n" + L("On screen: ", "屏幕上的文字：") + label }
-            if case .press(let keys) = action, keys.last == "return" || keys.last == "enter" {
-                what += "\n" + L("This may send or submit.", "这一步可能会发送或提交。")
-            }
-            guard await approve(what) else { return "the user declined" }
-            // The screen may have changed while the question was open.
-            if case .click = action {
-                guard case .success(let again) = try await locate(action), again.label == label else {
-                    return "the screen changed; look again"
-                }
-                place = again
-            }
-        }
-        try Task.checkCancellation()
-        switch action {
-        case .click(_, _, _, let double): try await Hands.click(place!.point, double: double)
-        case .type(let text): try await Hands.type(text)
-        case .press(let keys): Hands.press(keys)
-        case .scroll(let n): Hands.scroll(n)
-        case .openApp(let name): try Hands.open(name)
-        }
-        return "done" + (label.isEmpty ? "" : ", clicked “\(label)”")
-    }
-
-    private func locate(_ action: Action) async throws -> Result<(point: CGPoint, label: String), Screen.Failure> {
-        guard case .click(_, let text, let hint, _) = action else { fatalError("only clicks have a place") }
-        let shot = try await capture()
-        switch Grounder.locate(text: text, hint: hint, in: try Screen.read(shot.image)) {
-        case .found(let p, let label): return .success((shot.point(p), label))
-        case .notFound: return .failure(.init(description: "that text is not on screen; look again or use x and y"))
-        case .ambiguous(let boxes):
-            let list = boxes.prefix(6).map { "“\($0.text)” at \(Int($0.center.x)),\(Int($0.center.y))" }.joined(separator: "; ")
-            return .failure(.init(description: "several matches, add x and y: \(list)"))
-        }
     }
 
     private func send(_ json: JSON) async throws {

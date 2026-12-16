@@ -17,6 +17,14 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Grounder.locate(text: "没有", hint: CGPoint(x: 1, y: 1), in: boxes), .notFound)
     }
 
+    func testPrefersShortLabelsAndAimsAtTheWords() {
+        let line = TextBox(text: "请点击发送按钮把消息发出去", frame: CGRect(x: 100, y: 100, width: 260, height: 20))
+        guard case .found(let p, let label) = Grounder.locate(text: "发送", hint: nil, in: [line, box("发送S", 900, 950)]) else { return XCTFail() }
+        XCTAssertEqual(label, "发送S")
+        XCTAssertEqual(p.x, 900, accuracy: 10)
+        XCTAssertEqual(Grounder.locate(text: "发送", hint: nil, in: [line]), .found(CGPoint(x: 180, y: 110), label: line.text))
+    }
+
     func testCoordinateClickOnSendStillNeedsConfirmation() throws {
         let a = try Action.parse(name: "click", args: ["target": "green button", "x": 941, "y": 951])
         guard case .click(_, let text, let hint, _) = a,
