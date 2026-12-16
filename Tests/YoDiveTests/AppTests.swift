@@ -10,6 +10,18 @@ import XCTest
         return AppModel(defaults: UserDefaults(suiteName: name)!)
     }
 
+    func testCommandQQuitsAndCommandWCloses() {
+        let items = AppDelegate.makeMainMenu().items.flatMap { $0.submenu?.items ?? [] }
+        XCTAssertEqual(items.first { $0.keyEquivalent == "q" }?.action, #selector(NSApplication.terminate(_:)))
+        XCTAssertEqual(items.first { $0.keyEquivalent == "w" }?.action, #selector(NSWindow.performClose(_:)))
+    }
+
+    func testSaysWhatIsMissing() {
+        XCTAssertNil(AppModel.missing(key: true, screen: true, control: true))
+        XCTAssertEqual(Set([AppModel.missing(key: false, screen: true, control: true), AppModel.missing(key: true, screen: false, control: true),
+                            AppModel.missing(key: true, screen: true, control: false)].compactMap { $0 }).count, 3)
+    }
+
     func testStartsInPracticeModeWithoutAKey() {
         XCTAssertFalse(model().act)
         XCTAssertTrue(AppModel.hasKey(model().provider))
@@ -22,6 +34,8 @@ import XCTest
 
     func testCaptionsFollowTheConversation() {
         let m = model()
+        m.show(.hearing("打开"))
+        XCTAssertEqual(m.heard, "打开")
         m.show(.heard("打开微信"))
         m.show(.step(ToolCall(id: "1", name: "open_app", args: ["name": "WeChat"]), .done(label: "")))
         XCTAssertTrue(m.step.hasSuffix("WeChat"))
@@ -38,6 +52,10 @@ import XCTest
         let out = ProcessInfo.processInfo.environment["YODIVE_RENDER"]
         if let out { Brand.logo = NSImage(contentsOfFile: out + "/logo.png") }
         let m = model()
+        m.phase = .listening; m.level = 0.3
+        try draw(BarView(model: m), out, "ready")
+        m.phase = .failed(AppModel.missing(key: true, screen: true, control: false)!); m.level = 0
+        try draw(BarView(model: m), out, "blocked")
         m.phase = .listening; m.level = 0.7; m.heard = L("Message Mom that I'll call this weekend", "给妈妈发消息，说我周末打电话")
         m.step = L("Type I'll call you this weekend", "输入 我周末给你打电话")
         try draw(BarView(model: m), out, "bar")

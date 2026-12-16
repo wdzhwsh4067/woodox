@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg"><img src="https://img.shields.io/badge/Download-YoDive%20for%20Mac-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="Download YoDive for Mac"></a></p>
 
-Press **⌃⌥Y** and say what you want. YoDive reads your screen, finds the right button, and clicks, types and scrolls for you.
+Press **Control + Option + Y** (⌃⌥Y) and say what you want. YoDive reads your screen, finds the right button, and clicks, types and scrolls for you.
 
 **No API key needed to start.** Plain commands run entirely on your Mac, free. Add a Qwen or Gemini Live key when you want to speak freely.
 

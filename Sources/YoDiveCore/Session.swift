@@ -3,6 +3,8 @@ import AppKit
 /// What a running mode tells the window or terminal in front of it.
 public enum Update {
     case ready
+    /// Words so far, while the person is still talking.
+    case hearing(String)
     case heard(String)
     case said(String)
     case turnDone

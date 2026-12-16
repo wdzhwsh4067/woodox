@@ -44,11 +44,24 @@ import YoDiveCore
     /// Plain commands on this Mac need no key.
     static func hasKey(_ provider: String) -> Bool { provider == "local" || wire(for: provider) != nil }
 
+    /// Why listening cannot start, or nil when it can.
+    static func missing(key: Bool, screen: Bool, control: Bool) -> String? {
+        if !key { return L("Add an API key in Settings, or choose On this Mac.", "请在设置里填 key，或选「本机」。") }
+        if !screen { return L("Allow Screen Recording in Settings, then reopen YoDive.", "请先允许「屏幕录制」，再重新打开动口。") }
+        if !control { return L("Allow Accessibility first, or switch to Practice.", "请先允许「辅助功能」，或改用演练模式。") }
+        return nil
+    }
+
     func toggle() { active ? stop() : start() }
 
     func start() {
         guard run == nil else { return }
-        guard Self.hasKey(provider), CGPreflightScreenCaptureAccess(), !act || AXIsProcessTrusted() else {
+        if let missing = Self.missing(key: Self.hasKey(provider), screen: CGPreflightScreenCaptureAccess(),
+                                      control: !act || AXIsProcessTrusted()) {
+            heard = ""; said = ""; step = ""
+            phase = .failed(missing)
+            onActiveChange(true)  // show the reason in the bar…
+            onActiveChange(false) // …and let it fade
             openSettings()
             return
         }
@@ -109,7 +122,11 @@ import YoDiveCore
 
     func show(_ update: Update) {
         switch update {
-        case .ready: if active { phase = .listening }
+        case .ready:
+            guard active else { return }
+            phase = .listening
+            NSSound(named: "Pop")?.play()
+        case .hearing(let t): heard = t; said = ""; step = ""
         case .heard(let t): heard = t; said = ""; step = ""; newTurn = true
         case .said(let t): said = newTurn ? t : said + t; newTurn = false
         case .turnDone: if active { phase = .listening }; newTurn = true

@@ -74,6 +74,7 @@ let command = args.isEmpty ? "help" : args.removeFirst()
 func show(_ update: Update) {
     switch update {
     case .ready: print(L("Ready. Say what you want. Press Esc to stop.", "准备好了，直接说。按 Esc 停止。"))
+    case .hearing: break
     case .heard(let t): print("🎙 \(t)")
     case .said(let t): print(t, terminator: "")
     case .turnDone: print("")

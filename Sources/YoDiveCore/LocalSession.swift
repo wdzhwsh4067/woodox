@@ -154,6 +154,7 @@ public actor LocalSession: Engine {
             partial = text
             changed = Date()
             failures = 0
+            if !text.isEmpty { update(.hearing(text)) }
         }
         guard let error else { return }
         if !partial.isEmpty { changed = .distantPast; return } // finish the phrase with what it has

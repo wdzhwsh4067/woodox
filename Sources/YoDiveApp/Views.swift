@@ -34,13 +34,14 @@ struct BarView: View {
         case .idle: return L("Stopped", "已停止")
         default:
             if !model.said.isEmpty { return model.said }
-            return model.heard.isEmpty ? L("Say what you want", "想做什么，直接说") : model.heard
+            return model.heard.isEmpty ? L("I'm listening. Speak now", "我在听，请说话") : model.heard
         }
     }
     var detail: String {
         if case .preparing = model.phase { return L("The first time takes a few seconds", "第一次要等几秒") }
         if case .failed = model.phase { return "" }
         if !model.step.isEmpty { return model.step }
+        if model.heard.isEmpty, model.said.isEmpty { return L("Try “open Notes”. Esc stops.", "比如「打开备忘录」。按 Esc 停止。") }
         return model.act ? L("Esc stops everything", "按 Esc 立刻停止") : L("Practice mode: it won't touch anything", "演练模式：只说不做")
     }
 
@@ -135,13 +136,34 @@ struct SettingsView: View {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_\(pane)")!)
     }
 
+    /// macOS ties a permission to one exact build, so after an update the old entry looks on but does nothing.
+    /// Remove our own old entry once per version, so the next yes counts for this build.
+    static func clearOldEntry(_ service: String) {
+        let id = Bundle.main.bundleIdentifier ?? "", version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let key = "cleared-\(service)"
+        guard !id.isEmpty, UserDefaults.standard.string(forKey: key) != version else { return }
+        UserDefaults.standard.set(version, forKey: key)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        p.arguments = ["reset", service, id]
+        if (try? p.run()) != nil { p.waitUntilExit() }
+    }
+
+    static func reopen() {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$2\"", "sh",
+                       "\(getpid())", Bundle.main.bundlePath]
+        if (try? p.run()) != nil { NSApp.terminate(nil) }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 if let logo = Brand.logo { Image(nsImage: logo).resizable().scaledToFit().frame(width: 52, height: 58) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("YoDive 动口").font(.system(size: 24, weight: .heavy, design: .rounded))
-                    Text(L("Press ⌃⌥Y anywhere, then say what you want.", "随时按 ⌃⌥Y，然后直接说。")).font(.system(size: 13, weight: .medium, design: .rounded))
+                    Text(L("Press Control + Option + Y (⌃⌥Y), then speak.", "按 Control + Option + Y（⌃⌥Y），然后直接说。")).font(.system(size: 13, weight: .medium, design: .rounded))
                 }
             }
             card(L("1. Model", "1. 模型"), done: saved) {
@@ -166,7 +188,7 @@ struct SettingsView: View {
                 }
             }
             card(L("2. Permissions", "2. 权限"), done: screen && mic && (speech || model.provider != "local") && (control || !model.act)) {
-                permission(L("Screen Recording, to see", "屏幕录制：用来看"), screen) { if !CGRequestScreenCaptureAccess() { Self.openPrivacy("ScreenCapture") } }
+                permission(L("Screen Recording, to see", "屏幕录制：用来看"), screen) { Self.clearOldEntry("ScreenCapture"); if !CGRequestScreenCaptureAccess() { Self.openPrivacy("ScreenCapture") } }
                 permission(L("Microphone, to listen", "麦克风：用来听"), mic) {
                     Task { if !(await AudioSource.microphoneAllowed()) { Self.openPrivacy("Microphone") }; refresh() }
                 }
@@ -175,8 +197,17 @@ struct SettingsView: View {
                         Task { if !(await LocalSession.speechAllowed()) { Self.openPrivacy("SpeechRecognition") }; refresh() }
                     }
                 }
-                permission(L("Accessibility, to click and type", "辅助功能：用来点击和打字"), control) { Self.openPrivacy("Accessibility") }
-                Text(L("After allowing Screen Recording, quit and reopen YoDive.", "允许屏幕录制后，请退出并重新打开动口。")).font(.caption)
+                permission(L("Accessibility, to click and type", "辅助功能：用来点击和打字"), control) {
+                    Self.clearOldEntry("Accessibility")
+                    // Puts YoDive in the list, so there is only a switch to turn on.
+                    _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
+                }
+                HStack {
+                    Text(L("Turned one on but it still says Allow? Reopen YoDive.", "开关已打开，这里却没变？请重新打开动口。"))
+                        .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button(L("Reopen", "重新打开"), action: Self.reopen).buttonStyle(Pill())
+                }
             }
             card(L("3. How far it goes", "3. 让它做到哪一步"), done: true) {
                 Picker("", selection: $model.act) {
@@ -186,6 +217,8 @@ struct SettingsView: View {
                 Text(L("It asks first when a step looks like sending, deleting or paying. It can miss some, so keep an eye on it.",
                        "像是发送、删除、付款的步骤会先问你。它可能漏判，请看着它。")).font(.caption).fixedSize(horizontal: false, vertical: true)
             }
+            Button(model.active ? L("Stop", "停止") : L("Start talking", "开始说话")) { model.toggle() }
+                .buttonStyle(Pill(fill: Brand.yellow))
             Text(model.provider == "local"
                 ? L("Your voice and screen stay on this Mac.", "你的声音和屏幕都留在这台 Mac 上。")
                 : L("While it runs, your main screen and voice go to the model you chose, and nowhere else.",

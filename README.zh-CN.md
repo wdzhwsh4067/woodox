@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%20%E7%89%88%E5%8A%A8%E5%8F%A3-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac 版动口"></a></p>
 
-按 **⌃⌥Y**，说出想做的事。动口会看屏幕、找到按钮，替你点击、打字、滚动。
+按 **Control + Option + Y**（⌃⌥Y），说出想做的事。动口会看屏幕、找到按钮，替你点击、打字、滚动。
 
 **不用 API key 就能开始。** 简单命令全部在你的 Mac 上完成，免费。想随意说话时，再接入通义千问或 Gemini Live。
 

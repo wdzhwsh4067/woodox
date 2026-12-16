@@ -28,7 +28,7 @@ import YoDiveCore
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
-        makeEditMenu()
+        NSApp.mainMenu = Self.makeMainMenu()
         makeBar()
         registerHotKey()
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -70,17 +70,20 @@ import YoDiveCore
         settings?.makeKeyAndOrderFront(nil)
     }
 
-    /// Menu bar apps have no Edit menu, and without one Command-V does not work in text fields.
-    private func makeEditMenu() {
+    /// Menu bar apps get no menus of their own, and without them Command-Q, Command-W and Command-V do nothing.
+    static func makeMainMenu() -> NSMenu {
+        let app = NSMenu(title: "YoDive")
+        app.addItem(withTitle: L("Quit YoDive", "退出动口"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let window = NSMenu(title: "Window")
+        window.addItem(withTitle: L("Close", "关闭"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: L("Cut", "剪切"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: L("Copy", "拷贝"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.addItem(withTitle: L("Paste", "粘贴"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: L("Select All", "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let main = NSMenu()
-        main.addItem(NSMenuItem())
-        main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
-        NSApp.mainMenu = main
+        for menu in [app, edit, window] { main.addItem(withTitle: menu.title, action: nil, keyEquivalent: "").submenu = menu }
+        return main
     }
 
     private func makeBar() {
