@@ -1,24 +1,7 @@
 import AppKit
-import Security
 import YoDiveCore
 
 setbuf(stdout, nil)
-
-enum Secrets {
-    static let service = "yodive"
-    static func get(_ env: String) -> String? {
-        if let v = ProcessInfo.processInfo.environment[env], !v.isEmpty { return v }
-        let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: env, kSecReturnData: true]
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
-        return String(data: d, encoding: .utf8)
-    }
-    static func set(_ env: String, _ value: String) -> Bool {
-        let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: env]
-        SecItemDelete(q as CFDictionary)
-        return SecItemAdd(q.merging([kSecValueData: Data(value.utf8)]) { $1 } as CFDictionary, nil) == errSecSuccess
-    }
-}
 
 func fail(_ m: String) -> Never { fputs(m + "\n", stderr); exit(1) }
 func mark(_ ok: Bool) -> String { ok ? "✅" : "❌" }
@@ -142,7 +125,18 @@ let command = args.isEmpty ? "help" : args.removeFirst()
                 usleep(15_000)
             }
         }
-        do { try await Session(wire: wire, act: act).run(audio: audio) } catch { fail("\(error)") }
+        do { 
+        try await Session(wire: wire, act: act, approve: Hands.confirm) { update in
+            switch update {
+            case .ready: print(L("Ready. Say what you want. Press Esc to stop.", "准备好了，直接说。按 Esc 停止。"))
+            case .heard(let t): print("🎙 \(t)")
+            case .said(let t): print(t, terminator: "")
+            case .turnDone: print("")
+            case .step(let call, let output):
+                print("→ \(call.name) \(call.args.map { "\($0)=\($1)" }.sorted().joined(separator: " ")): \(output)")
+            }
+        }.run(audio: audio)
+    } catch { fail("\(error)") }
     default:
         print(usage)
     }

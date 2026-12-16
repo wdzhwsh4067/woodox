@@ -12,63 +12,69 @@
 
 YoDive streams your voice and your screen to a realtime model, and the model clicks, types and scrolls for you. Bring your own key: **Qwen** (works in mainland China) or **Gemini Live**.
 
-> **Status: early preview (v0.1).** The whole loop passes tests against a local stand-in server. It has **not yet been measured with the real Qwen and Gemini services**, so expect rough edges. Reports are very welcome.
+> **Status: early preview (v0.2).** The whole loop passes tests against a local stand-in server. It has **not yet been measured with the real Qwen and Gemini services**, so expect rough edges. Reports are very welcome.
 
 ## Why YoDive
 
 - **Live, not screenshot by screenshot.** One open connection carries your voice and about one frame per second, plus a fresh frame after every action.
 - **The model decides what, your Mac decides where.** The model says "click 发送". Text recognition on your Mac finds the exact spot, so it does not depend on the model guessing pixels, or on the app supporting accessibility.
 - **Chinese and English from day one**, in the interface, on screen and by voice.
-- **Small.** Native Swift, no Python, no Electron, no third-party packages. The program is under 1 MB.
-- **Careful by default.** It only says what it would do until you add `--act`.
+- **Small.** Native Swift, no Python, no Electron, no third-party packages. The download is about 1 MB.
+- **Careful by default.** It only says what it would do until you choose "Really do it".
 
 ## Install
 
-macOS 14 or later, Apple silicon or Intel. No sudo, and the download is checked before it is installed.
+macOS 14 or later, Apple silicon or Intel.
+
+**[Download YoDive for Mac](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)** (about 1 MB), open it, and drag YoDive to Applications.
+
+YoDive is not notarized by Apple yet, so macOS blocks the first open. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**. Once is enough.
+
+Or use one line in Terminal. It checks the download, then installs the app and the `yodive` command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh | sh
 ```
 
-<details><summary>Or build it yourself</summary>
+## Use
 
-Needs Apple's command line tools (`xcode-select --install`). The program ends up at `.build/release/yodive`.
+<img src="docs/images/app-en.png" alt="YoDive's settings window, the approval question, and the listening bar">
+
+1. Open YoDive. A small parachute appears in the menu bar, and Settings opens.
+2. Paste your key: [Gemini](https://aistudio.google.com/apikey), or [Qwen](https://bailian.console.aliyun.com/) with its workspace ID (Beijing region). It is kept in your Keychain.
+3. Allow Screen Recording and Microphone, then reopen YoDive.
+4. Press **⌃⌥Y** anywhere and say what you want. It starts in practice mode: it says what it would do and touches nothing.
+5. Happy with it? Choose **Really do it** and allow Accessibility.
+
+The first start can take a minute while macOS prepares its text recognizer. After an update, macOS may ask for the permissions again.
+
+<details><summary>Command line</summary>
 
 ```bash
-git clone https://github.com/wdzhwsh4067/yodive && cd yodive && swift build -c release
+yodive key gemini
 ```
+
+```bash
+yodive doctor
+```
+
+```bash
+yodive live --text "open Safari and scroll down"
+```
+
+`yodive live` listens to the microphone instead. Add `--act` to let it really click and type. Permissions go to your terminal app.
 
 </details>
 
-## Use
+<details><summary>Build it yourself</summary>
 
-1. Save a key. It goes into your Keychain.
+Needs Xcode. Everything ends up in `dist/`.
 
-   ```bash
-   yodive key gemini
-   ```
+```bash
+git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
+```
 
-   Or `yodive key qwen`, with an API key and workspace ID from [Alibaba Model Studio](https://bailian.console.aliyun.com/) (Beijing region).
-
-2. Check permissions. Your terminal app needs Screen Recording, Microphone and, for `--act`, Accessibility.
-
-   ```bash
-   yodive doctor
-   ```
-
-3. Try it safely. It listens and watches, but touches nothing.
-
-   ```bash
-   yodive live
-   ```
-
-4. Let it work.
-
-   ```bash
-   yodive live --act
-   ```
-
-Prefer typing? `yodive live --text "open Safari and scroll down"`. The first run can take most of a minute while macOS prepares its text recognizer.
+</details>
 
 ## How it works
 
@@ -83,7 +89,7 @@ Prefer typing? `yodive live --text "open Safari and scroll down"`. The first run
 | Models | OpenAI | Qwen Omni Realtime, Gemini Live |
 | Screen | Live video | About 1 frame a second, plus one after each action |
 | Speed | Much faster, and tuned for this | Not measured yet |
-| App | Built into the ChatGPT app | Command line, for now |
+| App | Built into the ChatGPT app | Menu bar app and command line |
 
 Skydive details are from [OpenAI's announcement](https://openai.com/index/meet-skydive/) on December 14, 2026.
 
@@ -96,7 +102,7 @@ Skydive details are from [OpenAI's announcement](https://openai.com/index/meet-s
 
 ## Not there yet
 
-A menu bar app, signed downloads, more than one display, working in the background without taking your pointer, spoken replies, speed and accuracy numbers with real models, Windows and Linux.
+Notarized downloads, more than one display, working in the background without taking your pointer, spoken replies, speed and accuracy numbers with real models, Windows and Linux.
 
 ## Questions
 

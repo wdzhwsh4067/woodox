@@ -1,34 +1,57 @@
 import AppKit
-import YoDiveCore
 
 /// One live connection: sound and screen go up, tool calls come back and run one at a time.
-actor Session {
+public actor Session {
+    public enum Update {
+        case ready
+        case heard(String)
+        case said(String)
+        case turnDone
+        case step(ToolCall, output: String)
+    }
+
     let wire: any Wire
     let act: Bool
     private let capture: () async throws -> Shot
+    private let approve: (String) async -> Bool
+    private let update: (Update) -> Void
     private let socket: URLSessionWebSocketTask
-    private var running: Task<Void, Never>?
+    /// Work in progress, oldest first. Each waits for the one before it.
+    private var running: [Task<Void, Never>] = []
     private var heardAudio = false
     private var cancelled: Set<String> = []
 
-    init(wire: any Wire, act: Bool, capture: @escaping () async throws -> Shot = Screen.capture) {
+    public init(wire: any Wire, act: Bool, capture: @escaping () async throws -> Shot = Screen.capture,
+                approve: @escaping (String) async -> Bool, update: @escaping (Update) -> Void) {
         self.wire = wire
         self.act = act
         self.capture = capture
+        self.approve = approve
+        self.update = update
         socket = URLSession(configuration: .ephemeral).webSocketTask(with: wire.request)
         socket.maximumMessageSize = 16 << 20
     }
 
-    func run(audio: AsyncStream<Data>) async throws {
+    public func run(audio: AsyncStream<Data>) async throws {
         socket.resume()
-        defer { socket.cancel(with: .normalClosure, reason: nil) }
+        defer { stop() }
         try await send(wire.setup())
         try await receive(audio)
     }
 
+    public func stop() {
+        stopWork()
+        socket.cancel(with: .normalClosure, reason: nil)
+    }
+
+    private func stopWork() {
+        running.forEach { $0.cancel() }
+        running = Array(running.suffix(1)) // the next task still waits for this one to wind down
+    }
+
     private func receive(_ audio: AsyncStream<Data>) async throws {
         var feeds: [Task<Void, Never>] = []
-        defer { feeds.forEach { $0.cancel() }; running?.cancel() }
+        defer { feeds.forEach { $0.cancel() } }
         while true {
             let data: Data
             switch try await socket.receive() {
@@ -41,17 +64,17 @@ actor Session {
                 switch event {
                 case .ready:
                     guard feeds.isEmpty else { continue }
-                    print(L("Ready. Say what you want. Press Esc to stop.", "准备好了，直接说。按 Esc 停止。"))
+                    update(.ready)
                     feeds = [Task { await self.feed(audio) }, Task { await self.watch() }]
-                case .heard(let t): if !t.isEmpty { print("🎙 \(t)") }
-                case .said(let t): print(t, terminator: ""); fflush(stdout)
-                case .turnDone: print("")
-                case .interrupted: running?.cancel()
-                case .cancelled(let ids): cancelled.formUnion(ids); running?.cancel()
+                case .heard(let t): if !t.isEmpty { update(.heard(t)) }
+                case .said(let t): update(.said(t))
+                case .turnDone: update(.turnDone)
+                case .interrupted: stopWork()
+                case .cancelled(let ids): cancelled.formUnion(ids); stopWork()
                 case .failed(let m): throw Screen.Failure(description: m)
                 case .calls(let calls):
-                    let before = running
-                    running = Task { await before?.value; await self.perform(calls) }
+                    let before = running.last
+                    running.append(Task { await before?.value; await self.perform(calls) })
                 }
             }
         }
@@ -85,7 +108,7 @@ actor Session {
             if !Task.isCancelled {
                 do { output = try await perform(call) } catch is CancellationError {} catch { output = "failed: \(error)" }
             }
-            print("→ \(call.name) \(call.args.map { "\($0)=\($1)" }.sorted().joined(separator: " ")): \(output)")
+            update(.step(call, output: output))
             results.append((call, output))
         }
         results.removeAll { cancelled.contains($0.call.id) }
@@ -107,8 +130,13 @@ actor Session {
         let label = place?.label ?? ""
         guard act else { return "dry run: would have done it" + (label.isEmpty ? "" : " on “\(label)”") + ". Nothing changed; tell the user." }
         if action.needsConfirmation(label: label) {
-            let what = "\(call.name) \(call.args.map { "\($0): \($1)" }.sorted().joined(separator: ", "))" + (label.isEmpty ? "" : "\n“\(label)”")
-            guard await Hands.confirm(what) else { return "the user declined" }
+            var what = call.summary
+            // Show what is really under the pointer, not only what the model claims.
+            if !label.isEmpty { what += "\n" + L("On screen: ", "屏幕上的文字：") + label }
+            if case .press(let keys) = action, keys.last == "return" || keys.last == "enter" {
+                what += "\n" + L("This may send or submit.", "这一步可能会发送或提交。")
+            }
+            guard await approve(what) else { return "the user declined" }
             // The screen may have changed while the question was open.
             if case .click = action {
                 guard case .success(let again) = try await locate(action), again.label == label else {

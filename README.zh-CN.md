@@ -12,63 +12,69 @@
 
 动口把你的声音和屏幕实时传给大模型，由它替你点击、打字、滚动。自带 key 即可使用：**通义千问**（国内可用）或 **Gemini Live**。
 
-> **当前是早期预览版（v0.1）。** 整条流程已用本地模拟服务器测试通过，但**还没有用真实的千问和 Gemini 服务实测过**，肯定有不完善的地方，欢迎反馈。
+> **当前是早期预览版（v0.2）。** 整条流程已用本地模拟服务器测试通过，但**还没有用真实的千问和 Gemini 服务实测过**，肯定有不完善的地方，欢迎反馈。
 
 ## 特点
 
 - **实时画面，不是一张张截图来回传。** 一条连接同时传声音和画面，约每秒一帧，每次操作后再补一帧。
 - **模型决定点什么，Mac 决定点哪里。** 模型说「点发送」，本机文字识别找出准确位置，不靠模型猜坐标，也不要求软件支持辅助功能。
 - **中英文都支持**：界面、屏幕文字、语音都是。
-- **小。** 原生 Swift，不用 Python，不用 Electron，没有第三方依赖，程序不到 1 MB。
-- **默认不动手。** 不加 `--act`，它只说会做什么。
+- **小。** 原生 Swift，不用 Python，不用 Electron，没有第三方依赖，下载约 1 MB。
+- **默认不动手。** 不选「真的动手」，它就只说会做什么。
 
 ## 安装
 
-macOS 14 或更高版本，苹果芯片和 Intel 都支持。不需要管理员密码，安装前会校验下载文件。
+macOS 14 或更高版本，苹果芯片和 Intel 都支持。
+
+**[下载 Mac 版动口](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)**（约 1 MB），打开后把 YoDive 拖进「应用程序」。
+
+动口还没有经过苹果公证，所以第一次打开会被拦住。先打开一次，再到「系统设置 > 隐私与安全性」点 **仍要打开**，只需一次。
+
+也可以在终端用一行命令安装。它会先校验下载文件，再装好 App 和 `yodive` 命令：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh | sh
 ```
 
-<details><summary>或者自己编译</summary>
+## 使用
 
-需要苹果命令行工具（`xcode-select --install`）。编译好的程序在 `.build/release/yodive`。
+<img src="docs/images/app-zh.png" alt="动口的设置窗口、确认提示和悬浮条">
+
+1. 打开动口，菜单栏会出现一个小降落伞，并弹出设置窗口。
+2. 填 key：[通义千问](https://bailian.console.aliyun.com/)（北京区，还要填业务空间 ID）或 [Gemini](https://aistudio.google.com/apikey)。key 存在系统钥匙串里。
+3. 允许「屏幕录制」和「麦克风」，然后重新打开动口。
+4. 随时按 **⌃⌥Y**，直接说想做什么。一开始是演练模式：只说会做什么，不碰你的电脑。
+5. 觉得靠谱了，选「真的动手」，再允许「辅助功能」。
+
+第一次启动时 macOS 要准备文字识别，可能要等一分钟。更新版本后，系统可能会要求重新授权。
+
+<details><summary>命令行用法</summary>
 
 ```bash
-git clone https://github.com/wdzhwsh4067/yodive && cd yodive && swift build -c release
+yodive key qwen
 ```
+
+```bash
+yodive doctor
+```
+
+```bash
+yodive live --text "打开微信，找到文件传输助手"
+```
+
+`yodive live` 会改用麦克风听你说。加 `--act` 才会真的点击和打字。权限要授给你的终端。
 
 </details>
 
-## 使用
+<details><summary>自己编译</summary>
 
-1. 保存 key，会存进系统钥匙串。API key 和业务空间 ID 在[阿里云百炼](https://bailian.console.aliyun.com/)获取，选北京区。
+需要 Xcode，成品在 `dist/` 里。
 
-   ```bash
-   yodive key qwen
-   ```
+```bash
+git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
+```
 
-   用 Gemini 就运行 `yodive key gemini`。
-
-2. 检查权限。你的终端需要「屏幕录制」「麦克风」，用 `--act` 时还需要「辅助功能」。
-
-   ```bash
-   yodive doctor
-   ```
-
-3. 先安全试用：它边听边看，但什么都不碰。
-
-   ```bash
-   yodive live
-   ```
-
-4. 让它真的动手。
-
-   ```bash
-   yodive live --act
-   ```
-
-不想说话可以打字：`yodive live --text "打开微信，找到文件传输助手"`。第一次运行时 macOS 要准备文字识别，可能要等将近一分钟。
+</details>
 
 ## 原理
 
@@ -83,7 +89,7 @@ git clone https://github.com/wdzhwsh4067/yodive && cd yodive && swift build -c r
 | 模型 | OpenAI | 千问 Omni Realtime、Gemini Live |
 | 画面 | 实时视频 | 约每秒一帧，每次操作后再补一帧 |
 | 速度 | 快得多，专门优化过 | 还没实测 |
-| 形式 | 内置在 ChatGPT App 里 | 目前是命令行 |
+| 形式 | 内置在 ChatGPT App 里 | 菜单栏 App 和命令行 |
 
 Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.com/index/meet-skydive/)。
 
@@ -97,7 +103,7 @@ Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.
 
 ## 还没做到的
 
-菜单栏 App、签名安装包、多显示器、不占用鼠标的后台操作、语音回复、真实模型的速度和准确率数据、Windows 和 Linux。
+苹果公证的安装包、多显示器、不占用鼠标的后台操作、语音回复、真实模型的速度和准确率数据、Windows 和 Linux。
 
 ## 常见问题
 

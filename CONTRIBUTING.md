@@ -14,8 +14,10 @@ No key or permission is needed: a local stand-in server plays the model. 不需�
 | [`Grounding.swift`](Sources/YoDiveCore/Grounding.swift) | Turns "click Send" into an exact point |
 | [`Action.swift`](Sources/YoDiveCore/Action.swift) | What the model may do, and what needs your approval |
 | [`Screen.swift`](Sources/YoDiveCore/Screen.swift) | Screen capture and text recognition |
-| [`Session.swift`](Sources/yodive/Session.swift) | The live loop |
-| [`Hands.swift`](Sources/yodive/Hands.swift) | Mouse, keyboard and the approval dialog |
+| [`Session.swift`](Sources/YoDiveCore/Session.swift) | The live loop |
+| [`Hands.swift`](Sources/YoDiveCore/Hands.swift) | Mouse and keyboard |
+| [`Sources/YoDiveApp`](Sources/YoDiveApp) | The menu bar app |
+| [`App/build.sh`](App/build.sh) | Packages the app and DMG |
 
 Most wanted · 最需要的帮助
 

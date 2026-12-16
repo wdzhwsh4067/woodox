@@ -4,6 +4,19 @@ public struct ToolCall {
     public let id: String
     public let name: String
     public let args: [String: Any]
+
+    /// What this step does, in the user's language.
+    public var summary: String {
+        func s(_ k: String) -> String { args[k].map { "\($0)" } ?? "" }
+        switch name {
+        case "click": return L("Click ", "点击 ") + (s("text").isEmpty ? s("target") : s("text"))
+        case "type_text": return L("Type ", "输入 ") + s("text")
+        case "press": return L("Press ", "按键 ") + s("keys")
+        case "scroll": return L("Scroll", "滚动")
+        case "open_app": return L("Open ", "打开 ") + s("name")
+        default: return name
+        }
+    }
 }
 
 public enum LiveEvent {

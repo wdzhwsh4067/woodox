@@ -28,7 +28,9 @@ public enum Screen {
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) else {
             throw Failure(description: "no main display")
         }
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        // Leave YoDive's own windows out, or it would read its own captions as buttons.
+        let own = content.applications.filter { $0.processID == getpid() }
+        let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
         let config = SCStreamConfiguration()
         config.width = Int(filter.contentRect.width * CGFloat(filter.pointPixelScale))
         config.height = Int(filter.contentRect.height * CGFloat(filter.pointPixelScale))

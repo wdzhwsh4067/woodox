@@ -1,20 +1,31 @@
 import AVFoundation
 
 /// Audio as 16 kHz mono PCM16, in real time: the microphone, or a typed request spoken by macOS.
-final class AudioSource {
+public final class AudioSource {
     private let engine = AVAudioEngine()
+    /// Loudness from 0 to 1, for drawing. Called on the audio thread.
+    public var onLevel: ((Float) -> Void)?
+
+    public init() {}
+
+    public func stop() {
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+    }
+
     static let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: true)!
 
-    static func microphoneAllowed() async -> Bool { await AVCaptureDevice.requestAccess(for: .audio) }
+    public static var microphoneGranted: Bool { AVCaptureDevice.authorizationStatus(for: .audio) == .authorized }
+    public static func microphoneAllowed() async -> Bool { await AVCaptureDevice.requestAccess(for: .audio) }
 
-    func microphone() throws -> AsyncStream<Data> {
+    public func microphone() throws -> AsyncStream<Data> {
         let input = engine.inputNode
         let from = input.outputFormat(forBus: 0)
         guard from.sampleRate > 0, let converter = AVAudioConverter(from: from, to: Self.format) else {
             throw CocoaError(.featureUnsupported)
         }
         let (stream, out) = AsyncStream<Data>.makeStream(bufferingPolicy: .bufferingNewest(50))
-        input.installTap(onBus: 0, bufferSize: 2048, format: from) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 2048, format: from) { [weak self] buffer, _ in
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16000 / from.sampleRate) + 32
             guard let converted = AVAudioPCMBuffer(pcmFormat: Self.format, frameCapacity: capacity) else { return }
             var given = false
@@ -24,7 +35,12 @@ final class AudioSource {
                 return given ? nil : buffer
             }
             if converted.frameLength > 0, let p = converted.int16ChannelData {
-                out.yield(Data(bytes: p[0], count: Int(converted.frameLength) * 2))
+                let n = Int(converted.frameLength)
+                if let onLevel = self?.onLevel {
+                    let sum = (0..<n).reduce(Float(0)) { $0 + pow(Float(p[0][$1]) / 32768, 2) }
+                    onLevel(min(1, sqrt(sum / Float(n)) * 8))
+                }
+                out.yield(Data(bytes: p[0], count: n * 2))
             }
         }
         engine.prepare()
@@ -33,7 +49,7 @@ final class AudioSource {
     }
 
     /// Realtime models take speech, so a typed request is spoken to a file on this Mac and streamed.
-    static func spoken(_ text: String) throws -> AsyncStream<Data> {
+    public static func spoken(_ text: String) throws -> AsyncStream<Data> {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".wav")
         defer { try? FileManager.default.removeItem(at: file) }
         let p = Process()

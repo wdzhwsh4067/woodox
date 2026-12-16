@@ -7,6 +7,7 @@ let package = Package(
     targets: [
         .target(name: "YoDiveCore"),
         .executableTarget(name: "yodive", dependencies: ["YoDiveCore"]),
-        .testTarget(name: "YoDiveTests", dependencies: ["YoDiveCore", "yodive"]),
+        .executableTarget(name: "YoDiveApp", dependencies: ["YoDiveCore"]),
+        .testTarget(name: "YoDiveTests", dependencies: ["YoDiveCore", "YoDiveApp"]),
     ]
 )

@@ -1,13 +1,14 @@
 import AppKit
 import Carbon.HIToolbox
-import YoDiveCore
 
 /// Posts real mouse and keyboard events.
-enum Hands {
+public enum Hands {
     struct Refused: Error, CustomStringConvertible { let description: String }
     static let source = CGEventSource(stateID: .privateState)
 
     static func click(_ p: CGPoint, double: Bool) async throws {
+        // The model must never press YoDive's own buttons, such as Allow.
+        if coversOwnWindow(p) { throw Refused(description: "YoDive's own window is there; pick another way") }
         CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
         try await Task.sleep(for: .milliseconds(40))
         for n in 1...(double ? 2 : 1) {
@@ -16,6 +17,15 @@ enum Hands {
                 e?.setIntegerValueField(.mouseEventClickState, value: Int64(n))
                 e?.post(tap: .cghidEventTap)
             }
+        }
+    }
+
+    static func coversOwnWindow(_ p: CGPoint) -> Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[CFString: Any]] ?? []
+        return windows.contains { w in
+            guard w[kCGWindowOwnerPID] as? Int32 == getpid(), let b = w[kCGWindowBounds] as? NSDictionary,
+                  let r = CGRect(dictionaryRepresentation: b) else { return false }
+            return r.contains(p)
         }
     }
 
@@ -62,7 +72,7 @@ enum Hands {
     }
 
     /// Asks the person, then gives focus back to the app they were in.
-    @MainActor static func confirm(_ what: String) async -> Bool {
+    @MainActor public static func confirm(_ what: String) async -> Bool {
         let front = NSWorkspace.shared.frontmostApplication
         let alert = NSAlert()
         alert.messageText = L("Allow this?", "允许这一步吗？")
@@ -77,5 +87,5 @@ enum Hands {
     }
 }
 
-let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") ?? false
-func L(_ en: String, _ zh: String) -> String { chinese ? zh : en }
+public let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") ?? false
+public func L(_ en: String, _ zh: String) -> String { chinese ? zh : en }
