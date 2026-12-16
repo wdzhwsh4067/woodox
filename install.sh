@@ -8,7 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 curl -fsSL "$base/yodive-macos.zip" -o "$tmp/yodive-macos.zip"
 curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"
-(cd "$tmp" && shasum -a 256 -c SHA256SUMS >/dev/null) || { echo "Checksum does not match. Nothing was installed."; exit 1; }
+(cd "$tmp" && grep ' yodive-macos.zip$' SHA256SUMS > zip.sum && shasum -a 256 -c zip.sum >/dev/null) || { echo "Checksum does not match. Nothing was installed."; exit 1; }
 unzip -q "$tmp/yodive-macos.zip" -d "$tmp"
 apps=/Applications
 [ -w "$apps" ] || apps="$HOME/Applications"
