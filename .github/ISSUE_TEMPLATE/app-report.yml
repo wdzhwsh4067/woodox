@@ -16,5 +16,5 @@ body:
     validations: {required: true}
   - type: dropdown
     id: model
-    attributes: {label: "Model · 模型", options: [Qwen, Gemini Live]}
+    attributes: {label: "Model · 模型", options: ["On this Mac · 本机", Qwen, Gemini Live]}
     validations: {required: true}
