@@ -1,11 +1,11 @@
 import SwiftUI
 import XCTest
-@testable import YoDiveApp
-@testable import YoDiveCore
+@testable import WoodoxApp
+@testable import WoodoxCore
 
 @MainActor final class AppTests: XCTestCase {
     func model() -> AppModel {
-        let name = "yodive-tests"
+        let name = "woodox-tests"
         UserDefaults().removePersistentDomain(forName: name)
         return AppModel(defaults: UserDefaults(suiteName: name)!)
     }
@@ -47,12 +47,13 @@ import XCTest
         XCTAssertTrue(m.step.hasSuffix(Outcome.practice(label: "").forUser))
     }
 
-    /// Set YODIVE_RENDER to a folder to save pictures of the real windows.
+    /// Set WOODOX_RENDER to a folder to save pictures of the real windows.
     func testWindowsDraw() throws {
-        let out = ProcessInfo.processInfo.environment["YODIVE_RENDER"]
+        let out = ProcessInfo.processInfo.environment["WOODOX_RENDER"]
         if let out { Brand.logo = NSImage(contentsOfFile: out + "/logo.png") }
         let m = model()
         m.phase = .listening; m.level = 0.3
+        try draw(Image(nsImage: AppDelegate.menuIcon).resizable().frame(width: 180, height: 180).foregroundStyle(.black), out, "menu-icon")
         try draw(BarView(model: m), out, "ready")
         m.phase = .failed(AppModel.missing(key: true, screen: true, control: false)!); m.level = 0
         try draw(BarView(model: m), out, "blocked")

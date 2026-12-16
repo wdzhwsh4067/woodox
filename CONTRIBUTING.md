@@ -10,15 +10,15 @@ No key or permission is needed: a local stand-in server plays the model. 不需�
 
 | File | What it does |
 |---|---|
-| [`Wire.swift`](Sources/YoDiveCore/Wire.swift) | Message formats for each realtime model. **Add a model here.** |
-| [`LocalCommand.swift`](Sources/YoDiveCore/LocalCommand.swift) | Plain commands without a key. **Add a phrase here.** |
-| [`Performer.swift`](Sources/YoDiveCore/Performer.swift) | Finds, asks, then acts |
-| [`Grounding.swift`](Sources/YoDiveCore/Grounding.swift) | Turns "click Send" into an exact point |
-| [`Action.swift`](Sources/YoDiveCore/Action.swift) | What the model may do, and what needs your approval |
-| [`Screen.swift`](Sources/YoDiveCore/Screen.swift) | Screen capture and text recognition |
-| [`Session.swift`](Sources/YoDiveCore/Session.swift) | The live loop |
-| [`Hands.swift`](Sources/YoDiveCore/Hands.swift) | Mouse and keyboard |
-| [`Sources/YoDiveApp`](Sources/YoDiveApp) | The menu bar app |
+| [`Wire.swift`](Sources/WoodoxCore/Wire.swift) | Message formats for each realtime model. **Add a model here.** |
+| [`LocalCommand.swift`](Sources/WoodoxCore/LocalCommand.swift) | Plain commands without a key. **Add a phrase here.** |
+| [`Performer.swift`](Sources/WoodoxCore/Performer.swift) | Finds, asks, then acts |
+| [`Grounding.swift`](Sources/WoodoxCore/Grounding.swift) | Turns "click Send" into an exact point |
+| [`Action.swift`](Sources/WoodoxCore/Action.swift) | What the model may do, and what needs your approval |
+| [`Screen.swift`](Sources/WoodoxCore/Screen.swift) | Screen capture and text recognition |
+| [`Session.swift`](Sources/WoodoxCore/Session.swift) | The live loop |
+| [`Hands.swift`](Sources/WoodoxCore/Hands.swift) | Mouse and keyboard |
+| [`Sources/WoodoxApp`](Sources/WoodoxApp) | The menu bar app |
 | [`App/build.sh`](App/build.sh) | Packages the app and DMG |
 
 Most wanted · 最需要的帮助

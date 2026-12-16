@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>io.github.wdzhwsh4067.yodive</string>
-  <key>CFBundleName</key><string>YoDive</string>
-  <key>CFBundleExecutable</key><string>YoDiveApp</string>
+  <key>CFBundleIdentifier</key><string>io.github.wdzhwsh4067.woodox</string>
+  <key>CFBundleName</key><string>Woodox</string>
+  <key>CFBundleExecutable</key><string>WoodoxApp</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.3.1</string>
-  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>0.4.0</string>
+  <key>CFBundleVersion</key><string>5</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSSpeechRecognitionUsageDescription</key><string>YoDive turns your words into commands on this Mac. 动口在本机把你的话变成命令。</string>
-  <key>NSMicrophoneUsageDescription</key><string>YoDive listens to what you ask it to do. 动口需要听你想做什么。</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Woodox turns your words into commands on this Mac. 木牛在本机把你的话变成命令。</string>
+  <key>NSMicrophoneUsageDescription</key><string>Woodox listens to what you ask it to do. 木牛需要听你想做什么。</string>
 </dict></plist>

@@ -7,8 +7,8 @@ public enum Hands {
     static let source = CGEventSource(stateID: .privateState)
 
     static func click(_ p: CGPoint, double: Bool) async throws {
-        // The model must never press YoDive's own buttons, such as Allow.
-        if coversOwnWindow(p) { throw Refused(description: "YoDive's own window is there; pick another way") }
+        // The model must never press Woodox's own buttons, such as Allow.
+        if coversOwnWindow(p) { throw Refused(description: "Woodox's own window is there; pick another way") }
         CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
         try await Task.sleep(for: .milliseconds(40))
         for n in 1...(double ? 2 : 1) {

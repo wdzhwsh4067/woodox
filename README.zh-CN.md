@@ -1,22 +1,24 @@
-<p align="center"><img src="docs/images/banner-zh.png" alt="动口 YoDive：OpenAI Skydive 的开源替代" width="100%"></p>
-<h1 align="center">动口 YoDive：中英双语的开源版 Skydive</h1>
+<p align="center"><img src="docs/images/banner-zh.png" alt="木牛 Woodox：OpenAI Skydive 的开源替代" width="100%"></p>
+<h1 align="center">木牛 Woodox：中英双语的开源版 Skydive</h1>
 <p align="center">
-  <a href="https://github.com/wdzhwsh4067/yodive/actions/workflows/ci.yml"><img src="https://github.com/wdzhwsh4067/yodive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/wdzhwsh4067/woodox/actions/workflows/ci.yml"><img src="https://github.com/wdzhwsh4067/woodox/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12b886" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-14213d?logo=apple" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-no%20dependencies-ff4b2b?logo=swift&logoColor=white" alt="Swift, no dependencies">
 </p>
 <p align="center"><a href="README.md">English</a> | <b>简体中文</b></p>
 
-<p align="center"><img src="docs/images/demo-zh.gif" alt="示意动画：你让动口给妈妈发消息，它在屏幕上找到妈妈、打字、发送前先问你，然后发出" width="760"></p>
+<p align="center"><img src="docs/images/demo-zh.gif" alt="示意动画：你让木牛给妈妈发消息，它在屏幕上找到妈妈、打字、发送前先问你，然后发出" width="760"></p>
 
-<p align="center"><a href="https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%20%E7%89%88%E5%8A%A8%E5%8F%A3-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac 版动口"></a></p>
+<p align="center"><a href="https://github.com/wdzhwsh4067/woodox/releases/latest/download/Woodox.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%20%E7%89%88%E6%9C%A8%E7%89%9B-ff4b2b?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac 版木牛"></a></p>
 
-按 **Control + Option + Y**（⌃⌥Y），说出想做的事。动口会看屏幕、找到按钮，替你点击、打字、滚动。
+按 **Control + Option + Y**（⌃⌥Y），说出想做的事。木牛会看屏幕、找到按钮，替你点击、打字、滚动。
 
 **不用 API key 就能开始。** 简单命令全部在你的 Mac 上完成，免费。想随意说话时，再接入通义千问或 Gemini Live。
 
-## 为什么用动口
+名字来自诸葛亮的「木牛流马」：把活交给木牛，你去忙别的。
+
+## 为什么用木牛
 
 - **上手简单。** 下载、授权、开口说。不用注册，不用 key，不用绑卡。
 - **隐私优先。** 「本机」模式下，听、看、理解都在你的 Mac 上完成。
@@ -38,20 +40,20 @@
 
 macOS 14 或更高版本，苹果芯片和 Intel 都支持。
 
-1. **[下载 Mac 版动口](https://github.com/wdzhwsh4067/yodive/releases/latest/download/YoDive.dmg)**，打开后把 YoDive 拖进「应用程序」。
-2. 打开动口。第一次打开时，macOS 会让你到「系统设置 > 隐私与安全性」确认，点 **仍要打开**。
+1. **[下载 Mac 版木牛](https://github.com/wdzhwsh4067/woodox/releases/latest/download/Woodox.dmg)**，打开后把 Woodox 拖进「应用程序」。
+2. 打开木牛。第一次打开时，macOS 会让你到「系统设置 > 隐私与安全性」确认，点 **仍要打开**。
 
-也可以在终端用一行命令安装。它会先校验下载文件，再装好 App 和 `yodive` 命令：
+也可以在终端用一行命令安装。它会先校验下载文件，再装好 App 和 `woodox` 命令：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/woodox/main/install.sh | sh
 ```
 
 ## 使用
 
-<img src="docs/images/app-zh.png" alt="动口的设置窗口、确认提示和悬浮条">
+<img src="docs/images/app-zh.png" alt="木牛的设置窗口、确认提示和悬浮条">
 
-1. 在设置里允许权限，然后重新打开动口。
+1. 在设置里允许权限，然后重新打开木牛。
 2. 按 **⌃⌥Y**，直接说。演练模式会告诉你它打算做什么，但不碰你的电脑。
 3. 觉得靠谱了，选「真的动手」。
 
@@ -74,18 +76,18 @@ curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh 
 <details><summary>命令行用法</summary>
 
 ```bash
-yodive do "打开备忘录，然后输入你好"
+woodox do "打开备忘录，然后输入你好"
 ```
 
 ```bash
-yodive key qwen
+woodox key qwen
 ```
 
 ```bash
-yodive live --text "打开微信，找到文件传输助手"
+woodox live --text "打开微信，找到文件传输助手"
 ```
 
-`yodive do` 不用 key，执行一句简单命令。`yodive live` 使用千问或 Gemini，不加 `--text` 就用麦克风听。两者都要加 `--act` 才会真的动手。权限要授给你的终端。
+`woodox do` 不用 key，执行一句简单命令。`woodox live` 使用千问或 Gemini，不加 `--text` 就用麦克风听。两者都要加 `--act` 才会真的动手。权限要授给你的终端。
 
 </details>
 
@@ -94,7 +96,7 @@ yodive live --text "打开微信，找到文件传输助手"
 需要 Xcode，成品在 `dist/` 里。
 
 ```bash
-git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
+git clone https://github.com/wdzhwsh4067/woodox && cd woodox && ./App/build.sh
 ```
 
 </details>
@@ -107,7 +109,7 @@ git clone https://github.com/wdzhwsh4067/yodive && cd yodive && ./App/build.sh
 
 ## 和 Skydive 对比
 
-| | OpenAI Skydive | 动口 YoDive |
+| | OpenAI Skydive | 木牛 Woodox |
 |---|---|---|
 | 源代码 | 不公开 | 公开，MIT 协议 |
 | 谁能用 | ChatGPT Pro（欧洲经济区、英国、瑞士除外）和 Business Premium | 有 Mac 就能用 |
@@ -122,11 +124,12 @@ Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.
 - **按 Esc 立刻停止**，说「停」也行。
 - 按回车前，以及点击像「发送、删除、支付、提交、安装」这类按钮前，会先问你。这靠关键词判断，可能有遗漏，使用时请看着它。
 - 光标在密码框里时，它不会打字；它也永远按不到自己的「允许」按钮。
-- **本机模式**：什么都不会发出去。**千问和 Gemini**：动口在听的时候，整个主屏幕和你的声音会发给对应的服务商，请先关掉私密内容。使用 Gemini 免费额度时，Google 可能会用这些数据改进产品。
-- 动口没有自己的服务器，不收集任何数据。
+- **本机模式**：什么都不会发出去。**千问和 Gemini**：木牛在听的时候，整个主屏幕和你的声音会发给对应的服务商，请先关掉私密内容。使用 Gemini 免费额度时，Google 可能会用这些数据改进产品。
+- 木牛没有自己的服务器，不收集任何数据。
 
 ## 路线图
 
+- 能自己持续推进的长任务
 - 公布各模式的速度和准确率
 - 经过苹果公证的安装包
 - 多显示器和后台操作
@@ -145,7 +148,7 @@ Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.
 
 ## 参与
 
-`swift test` 不需要 key 就能跑全部测试。欢迎提交[真实软件里的使用反馈](https://github.com/wdzhwsh4067/yodive/issues/new/choose)、新的说法和新的模型，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+`swift test` 不需要 key 就能跑全部测试。欢迎提交[真实软件里的使用反馈](https://github.com/wdzhwsh4067/woodox/issues/new/choose)、新的说法和新的模型，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 觉得有用的话，点个 Star 能让更多人看到它。
 

@@ -1,5 +1,5 @@
 import SwiftUI
-import YoDiveCore
+import WoodoxCore
 
 enum Brand {
     static let ink = Color(red: 0.08, green: 0.13, blue: 0.24)
@@ -60,7 +60,7 @@ struct BarView: View {
             }
             HStack(spacing: 14) {
                 if let logo = Brand.logo {
-                    Image(nsImage: logo).resizable().scaledToFit().frame(width: 34, height: 38)
+                    Image(nsImage: logo).resizable().scaledToFit().frame(width: 38, height: 38)
                 }
                 Meter(level: model.level)
                 VStack(alignment: .leading, spacing: 2) {
@@ -160,9 +160,9 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                if let logo = Brand.logo { Image(nsImage: logo).resizable().scaledToFit().frame(width: 52, height: 58) }
+                if let logo = Brand.logo { Image(nsImage: logo).resizable().scaledToFit().frame(width: 58, height: 58) }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("YoDive 动口").font(.system(size: 24, weight: .heavy, design: .rounded))
+                    Text("Woodox 木牛").font(.system(size: 24, weight: .heavy, design: .rounded))
                     Text(L("Press Control + Option + Y (⌃⌥Y), then speak.", "按 Control + Option + Y（⌃⌥Y），然后直接说。")).font(.system(size: 13, weight: .medium, design: .rounded))
                 }
             }
@@ -199,11 +199,11 @@ struct SettingsView: View {
                 }
                 permission(L("Accessibility, to click and type", "辅助功能：用来点击和打字"), control) {
                     Self.clearOldEntry("Accessibility")
-                    // Puts YoDive in the list, so there is only a switch to turn on.
+                    // Puts Woodox in the list, so there is only a switch to turn on.
                     _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
                 }
                 HStack {
-                    Text(L("Turned one on but it still says Allow? Reopen YoDive.", "开关已打开，这里却没变？请重新打开动口。"))
+                    Text(L("Turned one on but it still says Allow? Reopen Woodox.", "开关已打开，这里却没变？请重新打开木牛。"))
                         .font(.caption).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button(L("Reopen", "重新打开"), action: Self.reopen).buttonStyle(Pill())

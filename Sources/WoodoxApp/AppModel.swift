@@ -1,5 +1,5 @@
 import AppKit
-import YoDiveCore
+import WoodoxCore
 
 /// Everything the windows show, and the one live session behind them.
 @MainActor final class AppModel: ObservableObject {
@@ -47,7 +47,7 @@ import YoDiveCore
     /// Why listening cannot start, or nil when it can.
     static func missing(key: Bool, screen: Bool, control: Bool) -> String? {
         if !key { return L("Add an API key in Settings, or choose On this Mac.", "请在设置里填 key，或选「本机」。") }
-        if !screen { return L("Allow Screen Recording in Settings, then reopen YoDive.", "请先允许「屏幕录制」，再重新打开动口。") }
+        if !screen { return L("Allow Screen Recording in Settings, then reopen Woodox.", "请先允许「屏幕录制」，再重新打开木牛。") }
         if !control { return L("Allow Accessibility first, or switch to Practice.", "请先允许「辅助功能」，或改用演练模式。") }
         return nil
     }

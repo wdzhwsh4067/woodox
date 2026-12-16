@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import SwiftUI
-import YoDiveCore
+import WoodoxCore
 
 @main enum Main {
     @MainActor static func main() {
@@ -24,7 +24,7 @@ import YoDiveCore
     func applicationDidFinishLaunching(_ note: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = Self.menuIcon
-        item.button?.setAccessibilityLabel("YoDive")
+        item.button?.setAccessibilityLabel("Woodox")
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
@@ -50,7 +50,7 @@ import YoDiveCore
         menu.items.last?.state = model.act ? .on : .off
         menu.addItem(.separator())
         add(L("Settings…", "设置…"), #selector(showSettings), ",")
-        add(L("Quit YoDive", "退出动口"), #selector(quit), "q")
+        add(L("Quit Woodox", "退出木牛"), #selector(quit), "q")
     }
 
     @objc func toggle() { model.toggle() }
@@ -60,7 +60,7 @@ import YoDiveCore
     @objc func showSettings() {
         if settings == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
-            w.title = L("YoDive Settings", "动口设置")
+            w.title = L("Woodox Settings", "木牛设置")
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
             w.center()
@@ -72,8 +72,8 @@ import YoDiveCore
 
     /// Menu bar apps get no menus of their own, and without them Command-Q, Command-W and Command-V do nothing.
     static func makeMainMenu() -> NSMenu {
-        let app = NSMenu(title: "YoDive")
-        app.addItem(withTitle: L("Quit YoDive", "退出动口"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let app = NSMenu(title: "Woodox")
+        app.addItem(withTitle: L("Quit Woodox", "退出木牛"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let window = NSMenu(title: "Window")
         window.addItem(withTitle: L("Close", "关闭"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = NSMenu(title: "Edit")
@@ -138,16 +138,25 @@ import YoDiveCore
     static let menuIcon: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             NSColor.black.set()
-            let canopy = NSBezierPath()
-            canopy.move(to: NSPoint(x: 1, y: 8))
-            canopy.curve(to: NSPoint(x: 17, y: 8), controlPoint1: NSPoint(x: 2, y: -1.5), controlPoint2: NSPoint(x: 16, y: -1.5))
-            canopy.close()
-            canopy.fill()
-            let lines = NSBezierPath()
-            for x in [1.6, 9, 16.4] { lines.move(to: NSPoint(x: x, y: 8)); lines.line(to: NSPoint(x: 9, y: 15)) }
-            lines.lineWidth = 1.2
-            lines.stroke()
-            NSBezierPath(ovalIn: NSRect(x: 7, y: 13.5, width: 4, height: 4)).fill()
+            // An ox head: horns, ears, a plank face, and a muzzle below a gap.
+            for side in [1.0, -1.0] {
+                func p(_ x: Double, _ y: Double) -> NSPoint { NSPoint(x: 9 + side * (x - 9), y: y) }
+                let horn = NSBezierPath()
+                horn.move(to: p(5.2, 5.6))
+                horn.curve(to: p(1, 0.8), controlPoint1: p(2.4, 5.6), controlPoint2: p(0.8, 3.6))
+                horn.curve(to: p(5.8, 2.9), controlPoint1: p(2.2, 2.4), controlPoint2: p(3.8, 3))
+                horn.close()
+                horn.fill()
+                let ear = NSBezierPath()
+                ear.move(to: p(4.4, 6.6)); ear.line(to: p(1, 7)); ear.line(to: p(2, 9.2)); ear.line(to: p(4.7, 9.4))
+                ear.close()
+                ear.fill()
+            }
+            let face = NSBezierPath(roundedRect: NSRect(x: 5, y: 2.8, width: 8, height: 8.2), xRadius: 1, yRadius: 1)
+            let muzzle = NSBezierPath(roundedRect: NSRect(x: 4, y: 11.9, width: 10, height: 5.4), xRadius: 2, yRadius: 2)
+            for (x, y) in [(6.2, 6.8), (10.1, 6.8)] { face.appendOval(in: NSRect(x: x, y: y, width: 1.7, height: 1.7)) }
+            for (x, y) in [(6, 13.8), (10.5, 13.8)] { muzzle.appendOval(in: NSRect(x: x, y: y, width: 1.5, height: 1.5)) }
+            for shape in [face, muzzle] { shape.windingRule = .evenOdd; shape.fill() }
             return true
         }
         image.isTemplate = true

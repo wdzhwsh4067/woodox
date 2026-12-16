@@ -1,5 +1,5 @@
 name: It worked / it missed · 使用反馈
-description: Tell us how YoDive did in a real app. 说说它在真实软件里的表现。
+description: Tell us how Woodox did in a real app. 说说它在真实软件里的表现。
 labels: [app-report]
 body:
   - type: input

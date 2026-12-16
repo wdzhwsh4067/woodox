@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "YoDive",
+    name: "Woodox",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "YoDiveCore"),
-        .executableTarget(name: "yodive", dependencies: ["YoDiveCore"]),
-        .executableTarget(name: "YoDiveApp", dependencies: ["YoDiveCore"]),
-        .testTarget(name: "YoDiveTests", dependencies: ["YoDiveCore", "YoDiveApp"]),
+        .target(name: "WoodoxCore"),
+        .executableTarget(name: "woodox", dependencies: ["WoodoxCore"]),
+        .executableTarget(name: "WoodoxApp", dependencies: ["WoodoxCore"]),
+        .testTarget(name: "WoodoxTests", dependencies: ["WoodoxCore", "WoodoxApp"]),
     ]
 )

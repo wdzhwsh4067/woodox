@@ -1,5 +1,5 @@
 import AppKit
-import YoDiveCore
+import WoodoxCore
 
 setbuf(stdout, nil)
 
@@ -9,16 +9,16 @@ func mark(_ ok: Bool) -> String { ok ? "✅" : "❌" }
 func makeWire(_ provider: String?) -> any Wire {
     let qwen = Secrets.get("DASHSCOPE_API_KEY"), workspace = Secrets.get("DASHSCOPE_WORKSPACE_ID")
     let gemini = Secrets.get("GEMINI_API_KEY")
-    let model = ProcessInfo.processInfo.environment["YODIVE_MODEL"]
+    let model = ProcessInfo.processInfo.environment["WOODOX_MODEL"]
     switch provider ?? (qwen != nil ? "qwen" : "gemini") {
     case "qwen":
-        guard let qwen, let workspace else { fail(L("Run: yodive key qwen", "请先运行：yodive key qwen")) }
+        guard let qwen, let workspace else { fail(L("Run: woodox key qwen", "请先运行：woodox key qwen")) }
         guard let w = QwenWire(key: qwen, workspace: workspace, model: model ?? "qwen3.8-omni-flash-realtime") else {
             fail(L("The workspace ID is not valid.", "业务空间 ID 格式不对。"))
         }
         return w
     case "gemini":
-        guard let gemini else { fail(L("Run: yodive key gemini (or: yodive key qwen)", "请先运行：yodive key qwen（或 yodive key gemini）")) }
+        guard let gemini else { fail(L("Run: woodox key gemini (or: woodox key qwen)", "请先运行：woodox key qwen（或 woodox key gemini）")) }
         return GeminiWire(key: gemini, model: model ?? "gemini-4-live")
     default: fail("--provider qwen | gemini")
     }
@@ -30,27 +30,27 @@ func ask(_ prompt: String) -> String {
 }
 
 let usage = L("""
-yodive: talk to your Mac and it does it.
+woodox: talk to your Mac and it does it.
 
-  yodive key qwen|gemini     save your API key in the Keychain
-  yodive doctor              check permissions and keys
-  yodive do "click Send"     one plain command, no key, nothing leaves this Mac (add --act to do it)
-  yodive live                listen and watch, but only say what it would do
-  yodive live --act          really click and type
-  yodive live --text "..."   type the request instead of speaking
-  yodive see                 print the text it can read on your screen (stays on this Mac)
+  woodox key qwen|gemini     save your API key in the Keychain
+  woodox doctor              check permissions and keys
+  woodox do "click Send"     one plain command, no key, nothing leaves this Mac (add --act to do it)
+  woodox live                listen and watch, but only say what it would do
+  woodox live --act          really click and type
+  woodox live --text "..."   type the request instead of speaking
+  woodox see                 print the text it can read on your screen (stays on this Mac)
 
   --provider qwen|gemini       choose the model. Esc stops everything.
 """, """
-yodive：对着 Mac 说话，它来动手。
+woodox：对着 Mac 说话，它来动手。
 
-  yodive key qwen|gemini     把 API key 存进钥匙串
-  yodive doctor              检查权限和 key
-  yodive do "点发送"          执行一句简单命令，不用 key，不出本机（加 --act 才真的做）
-  yodive live                边听边看，但只说会做什么，不真的动手
-  yodive live --act          真的点击和打字
-  yodive live --text "..."   用打字代替说话
-  yodive see                 列出它在屏幕上认出的文字（不离开本机）
+  woodox key qwen|gemini     把 API key 存进钥匙串
+  woodox doctor              检查权限和 key
+  woodox do "点发送"          执行一句简单命令，不用 key，不出本机（加 --act 才真的做）
+  woodox live                边听边看，但只说会做什么，不真的动手
+  woodox live --act          真的点击和打字
+  woodox live --text "..."   用打字代替说话
+  woodox see                 列出它在屏幕上认出的文字（不离开本机）
 
   --provider qwen|gemini       选模型。按 Esc 立刻停止。
 """)

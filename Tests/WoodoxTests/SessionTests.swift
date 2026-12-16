@@ -1,7 +1,7 @@
 import AppKit
 import Network
 import XCTest
-@testable import YoDiveCore
+@testable import WoodoxCore
 
 /// Runs a whole live session against a local server that speaks Qwen's protocol.
 final class SessionTests: XCTestCase {

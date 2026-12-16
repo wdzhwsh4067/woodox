@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import YoDiveCore
+@testable import WoodoxCore
 
 final class CoreTests: XCTestCase {
     func box(_ t: String, _ x: CGFloat, _ y: CGFloat) -> TextBox {

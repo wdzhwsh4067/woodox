@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import YoDiveCore
+@testable import WoodoxCore
 
 final class LocalTests: XCTestCase {
     func check(_ phrase: String, _ want: String..., file: StaticString = #filePath, line: UInt = #line) {
