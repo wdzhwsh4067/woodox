@@ -103,7 +103,7 @@ git clone https://github.com/wdzhwsh4067/woodox && cd woodox && ./App/build.sh
 
 ## 原理
 
-<img src="docs/images/flow-zh.png" alt="声音和屏幕实时传给模型，模型决定做什么；本机文字识别找准位置；安全检查遇到危险操作先问你；然后鼠标键盘执行，新画面再传回去。">
+<img src="docs/images/how-zh.gif" alt="声音和屏幕实时传给模型，模型决定做什么；本机文字识别找准位置；安全检查遇到危险操作先问你；然后鼠标键盘执行，新画面再传回去。">
 
 「本机」模式把实时模型换成了本机语音识别和一个小型命令解析器，后面的步骤完全一样。
 

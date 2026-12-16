@@ -103,7 +103,7 @@ git clone https://github.com/wdzhwsh4067/woodox && cd woodox && ./App/build.sh
 
 ## How it works
 
-<img src="docs/images/flow-en.png" alt="Your voice and screen go to a realtime model, which says what to do. Text recognition on your Mac finds where. A safety check asks you about risky steps, then the mouse and keyboard act and a fresh frame goes back.">
+<img src="docs/images/how-en.gif" alt="Your voice and screen go to a realtime model, which says what to do. Text recognition on your Mac finds where. A safety check asks you about risky steps, then the mouse and keyboard act and a fresh frame goes back.">
 
 In **On this Mac** mode, the realtime model is replaced by on-device speech recognition and a small command parser. Everything after it is the same.
 
