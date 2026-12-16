@@ -142,6 +142,8 @@ Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.
 
 ## 常见问题
 
+**用着不对劲？** 看[常见问题处理](docs/troubleshooting.md)。
+
 **是 OpenAI 官方的吗？** 不是。这是独立项目，也不调用 OpenAI 的 Skydive 服务。
 
 **免费吗？** 免费。本机模式不花一分钱；用千问或 Gemini 时，超出免费额度的部分按用量付给服务商。

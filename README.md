@@ -142,6 +142,8 @@ Skydive details are from [OpenAI's announcement](https://openai.com/index/meet-s
 
 ## Questions
 
+**Something not working?** See [troubleshooting](docs/troubleshooting.md).
+
 **Is this made by OpenAI?** No. It is an independent project and does not use OpenAI's Skydive service.
 
 **Is it free?** Yes. On this Mac mode costs nothing. With Qwen or Gemini, you pay them for what you use beyond any free allowance.
