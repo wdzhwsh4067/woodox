@@ -14,7 +14,7 @@
 
 Press **Control + Option + Y** (⌃⌥Y) and say what you want. Woodox reads your screen, finds the right button, and clicks, types and scrolls for you.
 
-**No API key needed to start.** Plain commands run entirely on your Mac, free. Add a Qwen or Gemini Live key when you want to speak freely.
+Connect Qwen or Gemini Live (beta) to speak freely. Without a key, it runs on your Mac and understands only plain commands, which is enough to try it out.
 
 Woodox is named after the wooden ox, the self-moving cart of Chinese legend: hand it the load, and it does the work.
 
