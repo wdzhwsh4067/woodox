@@ -1,6 +1,14 @@
-<h1 align="center">动口 · YoDive</h1>
-<p align="center"><b>君子动口，电脑动手。</b><br>开源的 Mac 实时语音操作助手，OpenAI Skydive 的独立开源替代。</p>
-<p align="center"><a href="README.md">English</a> | 简体中文</p>
+<p align="center"><img src="docs/images/banner-zh.png" alt="动口 YoDive：OpenAI Skydive 的开源替代" width="100%"></p>
+<h1 align="center">动口 YoDive：中英双语的开源版 Skydive</h1>
+<p align="center">
+  <a href="https://github.com/wdzhwsh4067/yodive/actions/workflows/ci.yml"><img src="https://github.com/wdzhwsh4067/yodive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12b886" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-14213d?logo=apple" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-no%20dependencies-ff4b2b?logo=swift&logoColor=white" alt="Swift, no dependencies">
+</p>
+<p align="center"><a href="README.md">English</a> | <b>简体中文</b></p>
+
+<p align="center"><img src="docs/images/demo-zh.gif" alt="示意动画：你让动口给妈妈发消息，它在屏幕上找到妈妈、打字、发送前先问你，然后发出" width="760"><br><sub>示意动画，不是真实录屏。</sub></p>
 
 动口把你的声音和屏幕实时传给大模型，由它替你点击、打字、滚动。自带 key 即可使用：**通义千问**（国内可用）或 **Gemini Live**。
 
@@ -16,15 +24,21 @@
 
 ## 安装
 
-需要 macOS 14 或更高版本，以及苹果命令行工具（`xcode-select --install`）。
+macOS 14 或更高版本，苹果芯片和 Intel 都支持。不需要管理员密码，安装前会校验下载文件。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wdzhwsh4067/yodive/main/install.sh | sh
+```
+
+<details><summary>或者自己编译</summary>
+
+需要苹果命令行工具（`xcode-select --install`）。编译好的程序在 `.build/release/yodive`。
 
 ```bash
 git clone https://github.com/wdzhwsh4067/yodive && cd yodive && swift build -c release
 ```
 
-```bash
-sudo mkdir -p /usr/local/bin && sudo cp .build/release/yodive /usr/local/bin/
-```
+</details>
 
 ## 使用
 
@@ -56,6 +70,23 @@ sudo mkdir -p /usr/local/bin && sudo cp .build/release/yodive /usr/local/bin/
 
 不想说话可以打字：`yodive live --text "打开微信，找到文件传输助手"`。第一次运行时 macOS 要准备文字识别，可能要等将近一分钟。
 
+## 原理
+
+<img src="docs/images/flow-zh.png" alt="声音和屏幕实时传给模型，模型决定做什么；本机文字识别找准位置；安全检查遇到危险操作先问你；然后鼠标键盘执行，新画面再传回去。">
+
+## 和 Skydive 对比
+
+| | OpenAI Skydive | 动口 YoDive |
+|---|---|---|
+| 源代码 | 不公开 | 公开，MIT 协议 |
+| 谁能用 | ChatGPT Pro（欧洲经济区、英国、瑞士除外）和 Business Premium | 有千问或 Gemini 的 key 就行 |
+| 模型 | OpenAI | 千问 Omni Realtime、Gemini Live |
+| 画面 | 实时视频 | 约每秒一帧，每次操作后再补一帧 |
+| 速度 | 快得多，专门优化过 | 还没实测 |
+| 形式 | 内置在 ChatGPT App 里 | 目前是命令行 |
+
+Skydive 的信息来自 [OpenAI 2026 年 12 月 14 日的公告](https://openai.com/index/meet-skydive/)。
+
 ## 安全和隐私
 
 - **按 Esc 立刻停止。**
@@ -68,8 +99,20 @@ sudo mkdir -p /usr/local/bin && sudo cp .build/release/yodive /usr/local/bin/
 
 菜单栏 App、签名安装包、多显示器、不占用鼠标的后台操作、语音回复、真实模型的速度和准确率数据、Windows 和 Linux。
 
+## 常见问题
+
+**是 OpenAI 官方的吗？** 不是。这是独立项目，也不调用 OpenAI 的 Skydive 服务。
+
+**国内能用吗？** 能，用阿里云百炼北京区的千问 key。
+
+**要花钱吗？** 动口免费，模型按用量付费给服务商。
+
+**能操作微信吗？** 这是目标，所以它靠识别屏幕文字，而不依赖软件的辅助功能。目前还没实测。
+
 ## 参与
 
-`swift test` 不需要 key 就能跑全部测试。最需要的帮助：在真实软件里的使用反馈，以及接入新模型（在 [`Wire.swift`](Sources/YoDiveCore/Wire.swift) 里加一个类型）。
+`swift test` 不需要 key 就能跑全部测试。最需要的帮助是[真实软件里的使用反馈](https://github.com/wdzhwsh4067/yodive/issues/new/choose)和接入新模型，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+觉得有用的话，点个 Star 能让更多人看到它。
 
 MIT 协议。与 OpenAI、阿里巴巴、Google 没有关联。

@@ -1,0 +1,20 @@
+name: It worked / it missed · 使用反馈
+description: Tell us how YoDive did in a real app. 说说它在真实软件里的表现。
+labels: [app-report]
+body:
+  - type: input
+    id: app
+    attributes: {label: "App · 软件", placeholder: "WeChat 4.1 / Safari"}
+    validations: {required: true}
+  - type: input
+    id: said
+    attributes: {label: "What you said · 你说了什么"}
+    validations: {required: true}
+  - type: textarea
+    id: happened
+    attributes: {label: "What happened · 结果", description: "Paste the lines starting with →, and remove anything private. 可以贴 → 开头的输出，先删掉隐私内容。"}
+    validations: {required: true}
+  - type: dropdown
+    id: model
+    attributes: {label: "Model · 模型", options: [Qwen, Gemini Live]}
+    validations: {required: true}
